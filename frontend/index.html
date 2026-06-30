@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>خدمة مطعمك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./style/delivery.css">
+
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dim: rgba(201,168,76,0.15);
+    --text: #f0ece4;
+    --text-muted: #888;
+    --text-dim: #555;
+    --success: #4caf7d;
+    --warning: #f0a843;
+    --danger: #e05555;
+    --info: #5b9cf0;
+    --delivery: #5b9cf0;
+    --pickup: #a070f0;
+    --dine: #4caf7d;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; direction: rtl; }
+
+  /* ===== LOGIN PAGE ===== */
+  #login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  #login-page::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    top: -100px; left: 50%; transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 450px;
+    position: relative;
+    z-index: 1;
+  }
+  .login-logo { text-align: center; margin-bottom: 36px; }
+  .login-logo .icon {
+    width: 64px; height: 64px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+  .login-logo h1 { font-family: 'Syne', sans-serif; font-size: 24px; color: var(--gold); letter-spacing: -0.5px; }
+  .login-logo p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+  .pin-label { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
+  .pin-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; direction: ltr; }
+  .pin-box {
+    width: 45px; height: 56px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 22px; font-weight: 700;
+    font-family: 'Syne', monospace;
+    text-align: center; outline: none;
+    caret-color: var(--gold);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -moz-appearance: textfield;
+  }
+  .pin-box::-webkit-outer-spin-button,
+  .pin-box::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .pin-box:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); }
+  .pin-box.filled { border-color: rgba(201,168,76,0.4); }
+  .btn-login {
+    width: 100%; background: var(--gold); color: #1a1200;
+    border: none; border-radius: var(--radius-sm); padding: 14px;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+    cursor: pointer; margin-top: 8px;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-login:hover { background: var(--gold-light); }
+  .btn-login:active { transform: scale(0.98); }
+  .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+  .login-error {
+    background: rgba(224,85,85,0.1); border: 1px solid rgba(224,85,85,0.3);
+    color: #e07070; border-radius: var(--radius-sm);
+    padding: 10px 14px; font-size: 13px; margin-top: 12px; display: none;
+  }
+  .demo-hint {
+    margin-top: 20px; background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.2); border-radius: var(--radius-sm);
+    padding: 12px 14px; font-size: 12px; color: var(--text-muted); text-align: center;
+  }
+  .demo-hint strong { color: var(--gold); }
+
+  /* ===== DASHBOARD ===== */
+  #dashboard-page { display: none; min-height: 100vh; }
+  .sidebar {
+    position: fixed; top: 0; right: 0;
+    width: 240px; height: 100vh;
+    background: var(--surface); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; z-index: 100; padding: 0;
+  }
+  .sidebar-logo { padding: 24px 20px; border-bottom: 1px solid var(--border); }
+  .sidebar-logo h2 { font-family: 'Syne', sans-serif; font-size: 18px; color: var(--gold); }
+  .sidebar-logo p { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px; color: var(--text-muted); font-size: 13px;
+    cursor: pointer; transition: all 0.15s;
+    border-right: 3px solid transparent; margin: 1px 0;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--gold-dim); color: var(--gold); border-right-color: var(--gold); }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
+  .user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .user-avatar {
+    width: 34px; height: 34px; background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--gold); font-weight: 600;
+  }
+  .user-name { font-size: 13px; font-weight: 500; }
+  .user-role { font-size: 11px; color: var(--text-dim); }
+  .btn-logout {
+    width: 100%; background: transparent; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px; color: var(--text-muted);
+    font-size: 12px; font-family: inherit; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ===== SHIFT INDICATOR ===== */
+  #shift-indicator {
+    display: flex; align-items: center; gap:8px;
+    padding: 10px 20px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; font-size: 12px;
+  }
+  .shift-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success); flex-shrink: 0;
+    box-shadow: 0 0 6px var(--success);
+  }
+  .shift-dot.closed { background: var(--text-dim); box-shadow: none; }
+  .shift-open-text { color: var(--success); font-weight: 500; }
+  .shift-closed-text { color: var(--text-dim); }
+  .shift-time { color: var(--text-muted); font-size: 11px; }
+
+  .main-content { margin-right: 240px; min-height: 100vh; padding: 28px 32px; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .page-title { font-size: 22px; font-weight: 600; }
+  .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ===== STATS CARDS ===== */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px; position: relative; overflow: hidden;
+  }
+  .stat-card::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; background: var(--accent, var(--gold));
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .stat-value { font-size: 28px; font-weight: 700; color: var(--text); }
+  .stat-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  /* ===== TABLES ===== */
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .table-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  .table-title { font-size: 15px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 12px 16px; font-size: 12px; color: var(--text-muted); font-weight: 500; text-align: right; border-bottom: 1px solid var(--border); background: var(--surface2); }
+  td { padding: 13px 16px; font-size: 13px; border-bottom: 1px solid rgba(42,42,42,0.5); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ===== BADGES ===== */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-pending { background: rgba(240,168,67,0.15); color: var(--warning); }
+  .badge-confirmed { background: rgba(91,156,240,0.15); color: var(--info); }
+  .badge-preparing { background: rgba(160,112,240,0.15); color: #a070f0; }
+  .badge-ready { background: rgba(76,175,125,0.15); color: var(--success); }
+  .badge-delivered { background: rgba(76,175,125,0.2); color: var(--success); }
+  .badge-cancelled { background: rgba(224,85,85,0.15); color: var(--danger); }
+  .badge-delivery { background: rgba(91,156,240,0.15); color: var(--delivery); }
+  .badge-pickup { background: rgba(160,112,240,0.15); color: var(--pickup); }
+  .badge-dine-in { background: rgba(76,175,125,0.15); color: var(--dine); }
+  .badge-admin { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .badge-staff { background: rgba(136,136,136,0.15); color: var(--text-muted); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px;
+    font-family: inherit; font-weight: 500; cursor: pointer; border: none;
+    transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--gold); color: #1a1200; }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+  .btn-ghost:hover { border-color: var(--text-muted); color: var(--text); }
+  .btn-danger { background: rgba(224,85,85,0.1); border: 1px solid rgba(224,85,85,0.3); color: var(--danger); }
+  .btn-danger:hover { background: rgba(224,85,85,0.2); }
+  .btn-success { background: rgba(76,175,125,0.1); border: 1px solid rgba(76,175,125,0.3); color: var(--success); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ===== SECTIONS ===== */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ===== MENU PAGE ===== */
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .menu-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; transition: border-color 0.2s; }
+  .menu-card:hover { border-color: rgba(201,168,76,0.3); }
+  .menu-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .menu-card-name { font-size: 14px; font-weight: 600; }
+  .menu-card-cat { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .menu-card-price { font-size: 18px; font-weight: 700; color: var(--gold); }
+  .menu-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .avail-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); cursor: pointer; }
+  .toggle-switch { width: 32px; height: 18px; background: var(--border); border-radius: 9px; position: relative; transition: background 0.2s; }
+  .toggle-switch.on { background: var(--success); }
+  .toggle-switch::after { content: ''; position: absolute; width: 12px; height: 12px; background: white; border-radius: 50%; top: 3px; right: 3px; transition: transform 0.2s; }
+  .toggle-switch.on::after { transform: translateX(-14px); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-close { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 0; line-height: 1; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text);
+    font-size: 13px; font-family: inherit; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+  .field select option { background: var(--surface2); }
+  .field textarea { resize: vertical; min-height: 80px; }
+
+  /* ===== ORDERS FILTERS ===== */
+  .filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .filter-select { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; cursor: pointer; }
+  .filter-select:focus { border-color: var(--gold); }
+
+  /* ===== CHARTS ===== */
+  .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--gold) 0%, rgba(201,168,76,0.6) 100%); min-height: 4px; transition: height 0.5s ease; }
+  .bar-label { font-size: 10px; color: var(--text-dim); }
+  .bar-val { font-size: 10px; color: var(--text-muted); }
+  .donut-wrap { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; margin-left: 8px; }
+
+  /* ===== SEARCH ===== */
+  .search-input { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; width: 220px; transition: border-color 0.2s; }
+  .search-input:focus { border-color: var(--gold); }
+
+  /* ===== TOAST ===== */
+  #toast { position: fixed; bottom: 24px; left: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 18px; font-size: 13px; z-index: 999; transform: translateY(100px); opacity: 0; transition: all 0.3s; max-width: 300px; }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { border-color: rgba(76,175,125,0.4); color: var(--success); }
+  #toast.error { border-color: rgba(224,85,85,0.4); color: var(--danger); }
+
+  /* ===== ORDER STATUS ACTIONS ===== */
+  .status-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .status-btn { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-family: inherit; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text-muted); transition: all 0.15s; }
+  .status-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main-content { margin-right: 0; padding: 20px 16px; }
+  }
+
+  .modal-tab { padding: 12px 18px; background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--text-muted); font-size: 13px; font-family: inherit; cursor: pointer; transition: all 0.15s; margin-bottom: -1px; }
+  .modal-tab:hover { color: var(--text); }
+  .modal-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .table-wrapper { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+
+  .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; text-align: center; min-width: 60px; }
+  .status-pending { background: rgba(255,193,7,0.2); color: #f59e0b; }
+  .status-confirmed { background: rgba(34,197,94,0.2); color: #10b981; }
+  .status-preparing { background: rgba(59,130,246,0.2); color: #3b82f6; }
+  .status-ready { background: rgba(16,185,129,0.2); color: #059669; }
+  .status-delivered { background: rgba(34,197,94,0.2); color: #10b981; }
+  .status-cancelled { background: rgba(239,68,68,0.2); color: #ef4444; }
+
+  .type-badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; background: rgba(99,102,241,0.1); color: var(--purple); }
+
+  .action-btn { padding: 6px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; margin: 2px; min-width: 32px; }
+  .btn-status { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-status:hover { background: var(--gold); color: white; transform: translateY(-1px); }
+  .btn-view { background: var(--purple); color: white; }
+  .btn-view:hover { background: #7c3aed; }
+  .btn-edit { background: var(--blue); color: white; }
+  .btn-edit:hover { background: #2563eb; }
+  .btn-delete { background: var(--danger); color: white; }
+  .btn-delete:hover { background: #dc2626; }
+
+  @media (max-width: 768px) {
+    .table-wrapper { font-size: 13px; }
+    .action-btn { padding: 4px 8px; font-size: 11px; min-width: 28px; }
+  }
+
+  /* ===== PAY METHOD ===== */
+  .pay-method {
+    padding: 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    text-align: center; cursor: pointer; font-size: 13px; color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .pay-method:hover { border-color: var(--gold); color: var(--text); }
+  .pay-method.active { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); }
+
+  /* ===== CAT BTN ===== */
+  .cat-btn {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-family: inherit;
+    border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+    cursor: pointer; transition: all 0.15s; white-space: nowrap; flex-shrink: 0;
+  }
+  .cat-btn:hover { border-color: var(--gold); color: var(--text); }
+  .cat-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+  /* ===== BIG TYPE CARD ===== */
+  .big-type-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 36px 24px; text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .big-type-card:hover { border-color: var(--gold); background: var(--gold-dim); transform: translateY(-2px); }
+  .big-type-icon { font-size: 48px; margin-bottom: 16px; }
+  .big-type-label { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .big-type-sub { font-size: 13px; color: var(--text-muted); }
+
+  /* ===== BULK ACTIONS BAR ===== */
+  #bulk-actions-bar {
+    display: flex !important;
+  }
+  #bulk-actions-bar[style*="display:none"],
+  #bulk-actions-bar[style*="display: none"] {
+    display: none !important;
+  }
+</style>
+<link rel="stylesheet" href="./style/style.css">
+<link rel="stylesheet" href="./style/user.css">
+<link rel="stylesheet" href="./style/drawer.css">
+
+</head>
+<body style="overflow: hidden;">
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">🍽️</div>
+      <h1>خدمة مطعمك</h1>
+      <p>نظام إدارة الطلبات والمطاعم</p>
+    </div>
+    <p class="pin-label">أدخل كودك المكون من 8 أرقام</p>
+    <div class="pin-row" id="pin-row">
+      <input class="pin-box" type="number" maxlength="1" min="0" max="9" inputmode="numeric"/>
+      <input class="pin-box" type="number" maxlength="1" min="0" max="9" inputmode="numeric"/>
+      <input class="pin-box" type="number" maxlength="1" min="0" max="9" inputmode="numeric"/>
+      <input class="pin-box" type="number" maxlength="1" min="0" max="9" inputmode="numeric"/>
+      <input class="pin-box" type="number" maxlength="1" min="0" max="9" inputmode="numeric"/>
+      <input class="pin-box" type="number" maxlength="1" min="0" max="9" inputmode="numeric"/>
+      <input class="pin-box" type="number" maxlength="1" min="0" max="9" inputmode="numeric"/>
+      <input class="pin-box" type="number" maxlength="1" min="0" max="9" inputmode="numeric"/>
+    </div>
+    <button class="btn-login" id="login-btn" onclick="doLogin()">دخول</button>
+    <div class="login-error" id="login-error"></div>
+    <div class="demo-hint">
+      كود الأدمن التجريبي: <strong style="font-size:16px;letter-spacing:2px">01234567</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD PAGE ===== -->
+<div id="dashboard-page">
+
+  <!-- Sidebar -->
+
+  <aside class="sidebar" >
+    <div class="sidebar-logo">
+      <h2>🍽️ خدمة مطعمك</h2>
+      <p>نظام الإدارة</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="showSection('overview')">
+        <span class="nav-icon">📊</span> لوحة التحكم
+      </div>
+      <div class="nav-item" onclick="showSection('tables', this)">
+        <span class="nav-icon">🪑</span> الصالة
+      </div>
+      <div class="nav-item" onclick="showSection('orders')">
+        <span class="nav-icon">📋</span> الأوردرات
+      </div>
+      <div class="nav-item" onclick="showSection('menu')">
+        <span class="nav-icon">🍴</span> المنيو
+      </div>
+      <div class="nav-item" onclick="showSection('customers')">
+        <span class="nav-icon">👥</span> العملاء
+      </div>
+      <div class="nav-item admin-only" onclick="showSection('reports')">
+        <span class="nav-icon">📈</span> التقارير
+      </div>
+      <div class="nav-item admin-only" onclick="showSection('users')">
+        <span class="nav-icon">👨‍💻</span> المستخدمين
+      </div>
+      <div class="nav-item admin-only" onclick="showSection('delivery-accounts')">
+        <span class="nav-icon">💼</span> محاسب الدليفري
+      </div>
+
+      <div class="nav-item admin-only" onclick="showSection('shifts')">
+        <span class="nav-icon">⏰</span> شيفتات
+      </div>
+      <div class="nav-item admin-only" onclick="showSection('settings')">
+        <span class="nav-icon">⚙️</span> الإعدادات
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+
+      <!-- ① شريط الوردية -->
+      <div id="shift-indicator"
+        style="display:flex; align-items:center; gap:8px; padding:10px 0;
+        border-bottom:1px solid var(--border); margin-bottom:10px; flex-wrap:wrap;">
+        <!-- يتملى من JS -->
+      </div>
+      <div id="drawer-indicator"
+        style="padding:10px 16px; border-top:1px solid var(--border);
+        display:flex; flex-direction:column; gap:6px;">
+        
+      </div>
+      <!-- ② زرار فتح الدرج -->
+      <button class="btn btn-ghost btn-sm" onclick="openDrawer()"
+        style="width:100%; margin-bottom:10px;">
+        🗄️ فتح الدرج
+      </button>
+
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">م</div>
+        <div>
+          <div class="user-name" id="sidebar-name">مشرف النظام</div>
+          <div class="user-role" id="sidebar-role">أدمن</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">تسجيل الخروج</button>
+    </div>
+  </aside>
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- OVERVIEW SECTION -->
+    <div class="section active" id="section-overview">
+      <div class="page-header">
+        <div>
+          <div class="page-title">لوحة التحكم</div>
+          <div class="page-subtitle" id="today-date"></div>
+        </div>
+        <button class="btn btn-primary" onclick="loadDashboard()">🔄 تحديث</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent: var(--warning)">
+          <div class="stat-label">طلبات اليوم</div>
+          <div class="stat-value" id="stat-today">—</div>
+          <div class="stat-sub">إجمالي الطلبات: <span id="stat-total">—</span></div>
+        </div>
+        <div class="stat-card" style="--accent: var(--gold)">
+          <div class="stat-label">إيرادات اليوم</div>
+          <div class="stat-value" id="stat-rev-today">—</div>
+          <div class="stat-sub">الإجمالي: <span id="stat-rev-total">—</span></div>
+        </div>
+        <div class="stat-card" style="--accent: var(--danger)">
+          <div class="stat-label">طلبات معلقة</div>
+          <div class="stat-value" id="stat-pending">—</div>
+          <div class="stat-sub">تحتاج متابعة</div>
+        </div>
+        <div class="stat-card" style="--accent: var(--info)">
+          <div class="stat-label">العملاء</div>
+          <div class="stat-value" id="stat-customers">—</div>
+          <div class="stat-sub">أصناف متاحة: <span id="stat-menu">—</span></div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">الإيرادات (آخر 7 أيام)</div>
+          <div class="bar-chart" id="revenue-chart">
+            <div class="empty-state" style="width:100%"><p>جاري التحميل...</p></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">توزيع نوع الطلبات</div>
+          <div class="donut-wrap">
+            <svg width="100" height="100" viewBox="0 0 100 100" id="donut-svg">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#2a2a2a" stroke-width="16"/>
+            </svg>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">آخر الطلبات</div>
+          <button class="btn btn-ghost btn-sm" onclick="showSection('orders')">عرض الكل</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>رقم الطلب</th><th>العميل</th><th>النوع</th><th>المبلغ</th><th>الحالة</th><th>الوقت</th>
+          </tr></thead>
+          <tbody id="recent-orders-body">
+            <tr><td colspan="6" class="empty-state"><p>جاري التحميل...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS SECTION -->
+    <div class="section" id="section-orders">
+
+      <!-- الشاشة الأولى: نوع الأوردر -->
+      <div id="order-type-screen">
+        <div style="display:flex; align-items:center; justify-content:space-between;
+          padding:20px 32px; border-bottom:1px solid var(--border);">
+          <div class="page-title">أوردر جديد</div>
+          <button class="btn btn-ghost" onclick="showSection('overview', document.querySelector('.nav-item'))">
+            ✕ خروج
+          </button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center;
+          min-height:calc(100vh - 130px); padding:40px;">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px; width:100%; max-width:900px;">
+            <div class="big-type-card" onclick="loadZonesFromAPI();selectTypeAndProceed('delivery')">
+              <div class="big-type-icon">🛵</div>
+              <div class="big-type-label">التوصيل</div>
+              <div class="big-type-sub">الطلب يوصل لباب العميل</div>
+            </div>
+            <div class="big-type-card" onclick="selectTypeAndProceed('pickup')">
+              <div class="big-type-icon">🥡</div>
+              <div class="big-type-label">خارجي</div>
+              <div class="big-type-sub">العميل يستلم من الفرع</div>
+            </div>
+            <div class="big-type-card" onclick="selectTypeAndProceed('dine-in')">
+              <div class="big-type-icon">🍔</div>
+              <div class="big-type-label">صالة</div>
+              <div class="big-type-sub">طلب داخل المطعم</div>
+            </div>
+          <div class="big-type-card" onclick="openDeliveryOrders()">
+          <div class="big-type-icon">📦</div>
+          <div class="big-type-label">إدارة الطلبات</div>
+          <div class="big-type-sub">متابعة وحالة جميع الأوردرات</div>
+          </div>
+
+            <div class="big-type-card" onclick="selectStatistics()">
+            <div class="big-type-icon">📊</div>
+            <div class="big-type-label"></div>
+            <div class="big-type-sub">إحصائيات جميع الأوردرات</div>
+            </div>
+            <div class="big-type-card" onclick="dtInit();closeModal('modal-delivery-orders'); openModal('modal-trips');">
+              <div class="big-type-icon">🚴</div>
+              <div class="big-type-label">الرحلات</div>
+              <div class="big-type-sub">إدارة وتفاصيل جميع الرحلات</div>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- الشاشة الثانية: عمل الأوردر -->
+      <div id="order-build-screen" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:space-between;
+          padding:0px 24px; border-bottom:1px solid var(--border); background:var(--surface);">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-ghost btn-sm" onclick="backToTypeScreen()">← رجوع</button>
+            <span id="current-type-badge" class="badge badge-delivery">توصيل</span>
+            <span id="order-screen-title" style="font-size:15px; font-weight:600;">أوردر جديد</span>
+          </div>
+    <div style="display:flex; gap:10px;">
+      
+  <!-- زرار تجميد الاوردر -->
+
+  <button class="btn btn-ghost btn-sm" onclick="saveFrezzOrder()" id="btn-frezz-orders" style="display:none; background: rgb(25, 56, 194)">تجميد  </button>
+
+  <!-- زرار الطباعة (يظهر دايماً) -->
+  <button class="btn btn-ghost btn-sm" onclick="printOrder()" id="btn-print" style="display:none;">🖨️ طباعة</button>
+  
+  <!-- زرار الدفع (يظهر دايماً) -->
+  <button class="btn btn-success btn-sm" onclick="openPayment()" id="btn-pay" style="display:none;">💳 دفع</button>
+  
+  <!-- زرار ارسال مطبخ (صالة فقط) -->
+  <button class="btn btn-warning" onclick="sendkitchen()" id="btn-kitchen" style="display:none;">👨‍🍳 ارسال مطبخ</button>
+  
+  <!-- زرار تأكيد الأوردر (default) -->
+  <button class="btn btn-primary" onclick="saveOrder()" id="btn-confirm-save" style="display:inline-flex;">✅ تأكيد الأوردر</button>
+  
+  <!-- زرار أوردرات التوصيل (توصيل فقط) -->
+  <!-- زرار إضافة على أوردر موجود (يظهر بس في وضع التعديل) -->
+<button class="btn btn-warning btn-sm" 
+        onclick="confirmAddToOrder()" 
+        id="btn-add-to-order" 
+        style="display:none;">
+  ➕ إضافة على الأوردر
+</button>
+  <!-- زرار أوردرات التيك أواي (خارجي فقط) -->
+  <button class="btn btn-primary" onclick="openPickupOrders()" id="btn-pickup-orders" style="display:inline-flex;">📝 أوردرات التيك أواي</button>
+
+
+</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 380px; height:calc(100vh - 130px); overflow:hidden;">
+          <div style="display:flex; flex-direction:column; overflow:hidden; border-left:1px solid var(--border);">
+            <div style="padding:14px 20px; border-bottom:1px solid var(--border);
+              background:var(--surface); display:flex; gap:12px; flex-wrap:wrap;">
+              <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:140px;">
+                <label style="font-size:11px; color:var(--text-muted);">اسم العميل *</label>
+                <input id="ord-name" placeholder="عميل عام"
+                  style="background:var(--surface2); border:1px solid var(--border);
+                  border-radius:var(--radius-sm); padding:7px 10px; color:var(--text);
+                  font-size:13px; font-family:inherit; outline:none;"/>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:130px;">
+                <label style="font-size:11px; color:var(--text-muted);">التليفون *</label>
+                <input id="ord-phone" readonly placeholder="01xxxxxxxxx" dir="ltr" maxlength="11"
+                  style="background:var(--surface2); border:1px solid var(--border);
+                  border-radius:var(--radius-sm); padding:7px 10px; color:var(--text);
+                  font-size:13px; font-family:inherit; outline:none;"/>
+              </div>
+              <div id="ord-address-wrap" style="display:flex; flex-direction:column; gap:4px; flex:2; min-width:180px;">
+                <label style="font-size:11px; color:var(--text-muted);">العنوان *</label>
+                <input id="ord-address" readonly  placeholder="المنطقة، الشارع، رقم المبنى..."
+                  style="background:var(--surface2); border:1px solid var(--border);
+                  border-radius:var(--radius-sm); padding:7px 10px; color:var(--text);
+                  font-size:13px; font-family:inherit; outline:none;"/>
+              </div>
+              <div id="ord-table-wrap" style="display:none; flex-direction:column; gap:4px; min-width:100px;">
+                <label style="font-size:11px; color:var(--text-muted);">رقم الطاولة</label>
+                <input id="ord-table" placeholder="5" type="number" min="1"
+                  style="background:var(--surface2); border:1px solid var(--border);
+                  border-radius:var(--radius-sm); padding:7px 10px; color:var(--text);
+                  font-size:13px; font-family:inherit; outline:none; width:80px;"/>
+              </div>
+              <div id="ord-fee-wrap" style="display:flex; flex-direction:column; gap:4px; min-width:100px;">
+                <label style="font-size:11px; color:var(--text-muted);">رسوم التوصيل</label>
+                <input type="number" readonly id="ord-fee" value="0"  min="0" oninput="recalcCart()"
+                  style="background:var(--surface2); border:1px solid var(--border);
+                  border-radius:var(--radius-sm); padding:7px 10px; color:var(--text);
+                  font-size:13px; font-family:inherit; outline:none; width:80px;"/>
+              </div>
+            </div>
+            <div id="order-cat-tabs" style="padding:10px 20px; border-bottom:1px solid var(--border);
+              display:flex; gap:8px; overflow-x:auto; flex-shrink:0;">
+              <button class="cat-btn active" id="cat-all" onclick="filterCat('all', this)">الكل</button>
+            </div>
+            <div style="padding:10px 20px; border-bottom:1px solid var(--border); flex-shrink:0;">
+              <input id="menu-search-order" placeholder="🔍 ابحث عن صنف..." oninput="renderMenuGrid()"
+                style="width:100%; background:var(--surface2); border:1px solid var(--border);
+                border-radius:var(--radius-sm); padding:8px 12px; color:var(--text);
+                font-size:13px; font-family:inherit; outline:none;"/>
+            </div>
+            <div id="menu-grid-order"
+              style="flex:1; overflow-y:auto; padding:16px 20px;
+              display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px;
+              align-content:start;">
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; overflow:hidden; background:var(--surface);">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border);
+              font-size:13px; font-weight:600; color:var(--text-muted);">
+              🛒 السلة
+            </div>
+            <div id="order-items-list"
+              style="flex:1; overflow-y:auto; padding:12px 16px;
+              display:flex; flex-direction:column; gap:8px;">
+              <div style="text-align:center; padding:40px 0; color:var(--text-dim); font-size:13px;">
+                لم تختر أي صنف بعد
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--border); padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+              <textarea id="ord-notes" placeholder="ملاحظات الأوردر..."
+                style="width:100%; min-height:52px; resize:none; background:var(--surface2);
+                border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px;
+                color:var(--text); font-size:12px; font-family:inherit; outline:none;"></textarea>
+              <div style="display:flex; justify-content:space-between; align-items:center;
+                padding:10px 14px; background:var(--surface2); border-radius:var(--radius-sm);">
+                <span style="font-size:13px; color:var(--text-muted);">الإجمالي</span>
+                <span style="font-size:22px; font-weight:700; color:var(--gold);" id="order-total">0 ج</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- جدول الأوردرات -->
+    
+    </div>
+
+    <!-- MENU SECTION -->
+    <div class="section" id="section-menu">
+      <div class="page-header">
+        <div>
+          <div class="page-title">المنيو</div>
+          <div class="page-subtitle">إدارة الأصناف والأسعار</div>
+        </div>
+        <button class="btn btn-primary admin-only" onclick="openAddItem()">+ صنف جديد</button>
+      </div>
+      <div class="menu-grid" id="menu-grid">
+        <div class="empty-state" style="grid-column:1/-1"><p>جاري التحميل...</p></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS SECTION -->
+    <div class="section" id="section-customers">
+      <div class="page-header">
+        <div>
+          <div class="page-title">العملاء</div>
+          <div class="page-subtitle">قاعدة بيانات العملاء</div>
+        </div>
+        <input class="search-input" id="customer-search" placeholder="ابحث باسم أو تليفون..." oninput="loadCustomers()"/>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr>
+            <th>الاسم</th><th>التليفون</th><th>إجمالي الطلبات</th><th>إجمالي الإنفاق</th><th>الحالة</th><th>إجراءات</th>
+          </tr></thead>
+          <tbody id="customers-body">
+            <tr><td colspan="6" class="empty-state"><p>جاري التحميل...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="section" id="section-delivery-accounts">
+    <div class="top-bar">
+    <div class="search-wrap">
+      <span class="ico">&#9906;</span>
+      <input type="text" id="rider-search" placeholder="ابحث باسم أو تليفون الرايدر..." oninput="filterRiders()" />
+    </div>
+    <select id="rider-select" onchange="loadRiderData()">
+      <option value="">— اختار رايدر —</option>
+    </select>
+    <input type="date" id="date-from" onchange="loadRiderData()" />
+    <input type="date" id="date-to" onchange="loadRiderData()" />
+    </div>
+
+    <div id="rider-name-row" class="rider-name-row" style="display:none!important;">
+    <div class="rider-avatar" id="rider-avatar">--</div>
+    <div class="rider-info">
+      <h3 id="rider-fullname">—</h3>
+      <p id="rider-meta">—</p>
+    </div>
+    </div>
+
+    <div id="stats-section" style="display:none;">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">عدد الأوردرات</div>
+        <div class="stat-val" id="s-orders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الدليفاري</div>
+        <div class="stat-val amber" id="s-delivery">0 ج</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الأوردرات</div>
+        <div class="stat-val" id="s-total">0 ج</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">كاش</div>
+        <div class="stat-val" id="s-cash">0 ج</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">كارت/أونلاين</div>
+        <div class="stat-val" id="s-card">0 ج</div>
+      </div>
+    </div>
+    </div>
+
+    <div id="no-rider-msg" class="no-rider">اختار رايدر وتاريخ عشان تشوف تقرير المحاسبة</div>
+
+    <div class="tbl-wrap" id="tbl-wrap" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-num">رقم الأوردر</th>
+          <th class="col-zone">المنطقة / العميل</th>
+          <th class="col-amount">إجمالي</th>
+          <th class="col-del">رسوم التوصيل</th>
+          <th class="col-method">الدفع</th>
+          <th class="col-status">الحالة</th>
+        </tr>
+      </thead>
+      <tbody id="orders-body">
+        <tr><td colspan="6" class="empty">لا توجد أوردرات</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="commission-row" id="commission-row" style="display:none;">
+    <span class="lbl">عمولة الرايدر المستحقة</span>
+    <span class="val" id="commission-total">0 ج</span>
+    </div>
+    </div>
+    <!-- REPORTS SECTION -->
+    <div class="section admin-only" id="section-reports">
+      <div class="page-header">
+        <div class="page-title">التقارير والإحصائيات</div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card" style="--accent:#5b9cf0"><div class="stat-label">توصيل</div><div class="stat-value" id="rep-delivery">—</div></div>
+        <div class="stat-card" style="--accent:#a070f0"><div class="stat-label">استلام</div><div class="stat-value" id="rep-pickup">—</div></div>
+        <div class="stat-card" style="--accent:#4caf7d"><div class="stat-label">صالة</div><div class="stat-value" id="rep-dine">—</div></div>
+        <div class="stat-card" style="--accent:#e05555"><div class="stat-label">ملغي</div><div class="stat-value" id="rep-cancelled">—</div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">أكثر الأصناف مبيعاً</div></div>
+        <table>
+          <thead><tr><th>الصنف</th><th>الكمية المباعة</th><th>الإيراد</th></tr></thead>
+          <tbody id="top-items-body">
+            <tr><td colspan="3" class="empty-state"><p>جاري التحميل...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USERS SECTION -->
+    <div class="section admin-only" id="section-users">
+      <div class="page-header">
+        <div>
+          <div class="page-title">المستخدمين</div>
+          <div class="page-subtitle">إدارة فريق العمل والصلاحيات</div>
+        </div>
+        <button class="btn-add-user" onclick="openAddUser()">
+          <span class="plus-icon">+</span>
+          إضافة مستخدم
+        </button>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم</th><th>الدور</th><th>الصلاحيات</th><th>الحالة</th><th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="users-body">
+            <tr><td colspan="5" class="empty-state"><p>جاري التحميل...</p></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div    class="section admin-only" id="section-shifts">
+    <!-- SECTION: SHIFTS -->
+    <div >
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">الورديات</div>
+      <div class="page-subtitle" id="shifts-subtitle">إدارة ورديات العمل اليومية</div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost btn-sm" onclick="loadShifts()">🔄 تحديث</button>
+      <button class="btn btn-primary" onclick="init()" id="btn-open-shift">
+        ⏰ بدء وردية جديدة
+      </button>
+      <button class="btn btn-danger btn-sm" onclick="closeShift()" id="btn-close-shift" style="display:none;">
+        🔒 إغلاق الوردية
+      </button>
+    </div>
+  </div>
+
+  <!-- الوردية الحالية -->
+  <div id="current-shift-card" style="display:none;
+    background:var(--surface); border:1px solid rgba(76,175,125,0.4);
+    border-radius:var(--radius); padding:10px; margin-bottom:24px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+
+      <!-- يسار: الحالة -->
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:10px; height:10px; border-radius:50%; background:var(--success);
+          box-shadow:0 0 8px var(--success); flex-shrink:0;
+          animation:pulse 2s infinite;"></div>
+        <div>
+          <div style="font-size:14px; font-weight:600; color:var(--success);">وردية مفتوحة</div>
+          <div style="font-size:12px; color:var(--text-muted);" id="shift-opened-since">منذ —</div>
+        </div>
+      </div>
+
+      <!-- وسط: الإحصائيات -->
+      <div style="display:flex; gap:24px; flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">الكاشير</div>
+          <div style="font-size:13px; font-weight:600;" id="shift-cashier">—</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">رصيد البداية</div>
+          <div style="font-size:13px; font-weight:600;" id="shift-open-cash">0 ج</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">المبيعات</div>
+          <div style="font-size:16px; font-weight:700; color:var(--gold);" id="shift-revenue">0 ج</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">الأوردرات</div>
+          <div style="font-size:16px; font-weight:700;" id="shift-orders-count">0</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">كاش</div>
+          <div style="font-size:13px; font-weight:600; color:var(--success);" id="shift-cash">0 ج</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">فيزا</div>
+          <div style="font-size:13px; font-weight:600; color:var(--info);" id="shift-card">0 ج</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">أونلاين</div>
+          <div style="font-size:13px; font-weight:600; color:var(--pickup);" id="shift-online">0 ج</div>
+        </div>
+      </div>
+
+      <!-- يمين: الأزرار -->
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="printXReport()">🖨️ تقرير X</button>
+        <button class="btn btn-danger btn-sm" onclick="closeShift()">🔒 إغلاق الوردية</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ملخص اليوم -->
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px;">
+    <div class="stat-card" style="--accent:var(--gold)">
+      <div class="stat-label">ورديات اليوم</div>
+      <div class="stat-value" id="shifts-today-count">—</div>
+    </div>
+    <div class="stat-card" style="--accent:var(--success)">
+      <div class="stat-label">إجمالي مبيعات اليوم</div>
+      <div class="stat-value" id="shifts-today-revenue">—</div>
+    </div>
+    <div class="stat-card" style="--accent:var(--info)">
+      <div class="stat-label">أوردرات اليوم</div>
+      <div class="stat-value" id="shifts-today-orders">—</div>
+    </div>
+    <div class="stat-card" style="--accent:var(--warning)">
+      <div class="stat-label">صناديق مفتوحة</div>
+      <div class="stat-value" id="shifts-open-drawers">—</div>
+    </div>
+  </div>
+
+  <!-- جدول الورديات -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">
+        ورديات اليوم
+        <span id="shifts-date" style="font-size:13px; font-weight:400; color:var(--text-muted); margin-right:8px;"></span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <select class="filter-select" id="shift-filter" onchange="loadShifts()">
+          <option value="today">اليوم</option>
+          <option value="week">آخر 7 أيام</option>
+          <option value="month">آخر 30 يوم</option>
+          <option value="all">الكل</option>
+        </select>
+        <select class="filter-select" id="shift-status-filter" onchange="loadShifts()">
+          <option value="">كل الحالات</option>
+          <option value="open">مفتوحة</option>
+          <option value="closed">مغلقة</option>
+        </select>
+      </div>
+    </div>
+      <div  class="table-wrapper">
+        <table>
+        <thead>
+        <tr>
+        <th>#</th>
+        <th>م/التشغيل</th>
+        <th>وقت البدء</th>
+        <th>وقت الإغلاق</th>
+        <th>المدة</th>
+        <th>رصيد البداية</th>
+        <th>المبيعات</th>
+        <th>أوردرات</th>
+        <th>كاش</th>
+        <th>فيزا</th>
+        <th>أونلاين</th>
+        <th>ضيافة</th>
+        <th>خصومات</th>
+        <th>الحالة</th>
+        <th>إجراءات</th>
+        </tr>
+        </thead>
+        <tbody id="shifts-body">
+        <tr>
+        <td colspan="15" class="empty-state">
+        <div class="icon">📋</div>
+        <p>جاري التحميل...</p>
+        </td>
+        </tr>
+        </tbody>
+        </table>
+      </div>
+   
+  </div>
+
+</div>
+
+<!-- MODAL: فتح وردية -->
+<div class="modal-overlay" id="modal-open-shift">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">⏰ بدء وردية جديدة</div>
+      <button class="modal-close" onclick="closeModal('modal-open-shift')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:40px; margin-bottom:8px;">💰</div>
+        <div style="font-size:13px; color:var(--text-muted);">أدخل رصيد الصندوق في بداية الوردية</div>
+      </div>
+      <div class="field">
+        <label>رصيد البداية (جنيه)</label>
+        <input type="number" id="shift-open-cash-input" placeholder="0" min="0"
+          style="font-size:22px; font-weight:700; text-align:center;"
+          oninput="updateOpenShiftPreview()"/>
+      </div>
+      <div style="background:var(--surface2); border-radius:var(--radius-sm);
+        padding:12px 16px; margin-top:8px; font-size:13px; color:var(--text-muted);">
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span>م/التشغيل</span>
+          <strong id="open-shift-cashier" style="color:var(--text);">—</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span>وقت البدء</span>
+          <strong id="open-shift-time" style="color:var(--text);">—</strong>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-open-shift')">إلغاء</button>
+      <button class="btn btn-primary" onclick="confirmOpenShift()">✅ بدء الوردية</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: إغلاق وردية -->
+<div class="modal-overlay" id="modal-close-shift">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <div class="modal-title">🔒 إغلاق الوردية</div>
+      <button class="modal-close" onclick="closeModal('modal-close-shift')">×</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- ملخص الوردية -->
+      <div style="background:var(--surface2); border-radius:var(--radius-sm);
+        padding:16px; margin-bottom:16px; display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:12px; font-weight:600; color:var(--text-muted);
+          margin-bottom:4px; padding-bottom:6px; border-bottom:1px solid var(--border);">
+          ملخص الوردية
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--text-muted);">رصيد البداية</span>
+          <strong id="close-shift-open-cash">0 ج</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--text-muted);">💵 كاش</span>
+          <strong style="color:var(--success);" id="close-shift-cash">0 ج</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--text-muted);">💳 فيزا</span>
+          <strong style="color:var(--info);" id="close-shift-card">0 ج</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--text-muted);">📱 أونلاين</span>
+          <strong style="color:var(--pickup);" id="close-shift-online">0 ج</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--text-muted);">🎁 ضيافة</span>
+          <strong id="close-shift-gift">0</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--text-muted);">💰 خصومات</span>
+          <strong style="color:var(--danger);" id="close-shift-discount">0 ج</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:15px;
+          font-weight:700; border-top:1px solid var(--border); padding-top:8px; margin-top:4px;">
+          <span>الإجمالي</span>
+          <span style="color:var(--gold);" id="close-shift-total">0 ج</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--text-muted);">الكاش المتوقع في الصندوق</span>
+          <strong style="color:var(--success);" id="close-shift-expected-cash">0 ج</strong>
+        </div>
+      </div>
+
+      <!-- الكاش الفعلي -->
+      <div class="field">
+        <label>الكاش الفعلي في الصندوق (جنيه)</label>
+        <input type="number" id="close-shift-actual-cash" placeholder="0" min="0"
+          oninput="calcShiftDifference()"
+          style="font-size:18px; font-weight:700; text-align:center;"/>
+      </div>
+
+      <!-- الفرق -->
+      <div id="shift-difference-wrap" style="display:none;
+        padding:10px 14px; border-radius:var(--radius-sm); margin-top:-8px; margin-bottom:8px;
+        display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; color:var(--text-muted);">الفرق</span>
+        <strong id="shift-difference" style="font-size:15px;">0 ج</strong>
+      </div>
+
+      <div class="field" style="margin:0;">
+        <label>ملاحظات (اختياري)</label>
+        <textarea id="close-shift-notes" placeholder="أي ملاحظات على الوردية..."
+          style="min-height:60px; resize:none;"></textarea>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-close-shift')">إلغاء</button>
+      <button class="btn btn-ghost btn-sm" onclick="printXReport()">🖨️ طباعة X</button>
+      <button class="btn btn-danger" onclick="confirmCloseShift()">🔒 إغلاق وطباعة Z</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: تفاصيل وردية -->
+<div class="modal-overlay" id="modal-shift-detail">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <div class="modal-title" id="shift-detail-title">تفاصيل الوردية</div>
+      <button class="modal-close" onclick="closeModal('modal-shift-detail')">×</button>
+    </div>
+    <div class="modal-body" id="shift-detail-body">
+      <div class="empty-state"><p>جاري التحميل...</p></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-shift-detail')">إغلاق</button>
+      <button class="btn btn-ghost btn-sm" onclick="printShiftReportById()">🖨️ طباعة التقرير</button>
+    </div>
+  </div>
+</div>
+</div>
+    <!-- SETTINGS SECTION -->
+    <div class="section admin-only" id="section-settings">
+      <div class="page-header">
+        <div>
+          <div class="page-title">الإعدادات</div>
+          <div class="page-subtitle">إدارة الكاتيجوري والطابعات</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:24px;">
+        <button class="modal-tab active" id="stab-cats" onclick="switchSettingsTab('cats')">📂 الفئات</button>
+        <button class="modal-tab" id="stab-printers" onclick="switchSettingsTab('printers')">🖨️ الطابعات</button>
+        <button class="modal-tab" id="stab-drawer" onclick="switchSettingsTab('drawer')">💰 الدرج</button>
+        <button class="modal-tab" id="stab-drawer-settings" onclick="switchSettingsTab('drawer-settings')">💰 اعدادات الدرج</button>
+        <button class="modal-tab" id="stab-delivery" onclick="switchSettingsTab('delivery')">🚚 الدليفري</button>
+        <button class="modal-tab" id="stab-zone" onclick="switchSettingsTab('zone')">🌐 المناطق</button>
+      </div>
+      <div id="spanel-cats">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+          <button class="btn btn-primary" onclick="openAddCategory()">+ فئة جديدة</button>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>الأيقونة</th><th>اسم الفئة</th><th>الترتيب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody id="categories-body">
+              <tr><td colspan="5" class="empty-state"><p>جاري التحميل...</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="spanel-printers" style="display:none;">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+          <button class="btn btn-primary" onclick="openAddPrinter()">+ طابعة جديدة</button>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>اسم الطابعة</th><th>النوع</th><th>IP Address</th><th>الافتراضية</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody id="printers-body">
+              <tr><td colspan="6" class="empty-state"><p>جاري التحميل...</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="spanel-drawer-settings" style="display: none;">
+      <!-- Modal التسجيل -->
+      <div class="modal" style="max-width:420px; display:inline-block; margin-right:16px;">
+        <div class="modal-header">
+          <div class="modal-title">➕ جهاز جديد</div>
+        </div>
+        <div class="modal-body">
+          <!-- نفس الكود القديم للتسجيل -->
+          <div id="device-register-section">
+            <div style="font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border);">
+              تسجيل جهاز جديد (أدمن)
+            </div>
+            <div class="field">
+              <label>اسم الجهاز</label>
+              <input id="device-name" placeholder="كاشير 1"/>
+            </div>
+            <div class="field">
+              <label>الموقع</label>
+              <input id="device-location" placeholder="الكاونتر الرئيسي"/>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="registerDevice()">
+              📱 تسجيل وحفظ
+            </button>
+          </div>
+          <div style="text-align:center; color:var(--text-dim); font-size:12px; margin:16px 0;">
+            — أو —
+          </div>
+          <div class="field">
+            <label>كود جهاز موجود</label>
+            <input id="existing-device-key" placeholder="KM-XXXXXXXXXXXXXXXX" dir="ltr"/>
+            <button class="btn btn-ghost" style="width:100%; margin-top:8px;" onclick="enterDeviceKey()">
+              ✅ تأكيد
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal الأجهزة المتاحة -->
+      <div class="modal" style="max-width:520px; display:inline-block; vertical-align:top;">
+        <div class="modal-header" style="display:flex; align-items:center; gap:12px;">
+          <div class="modal-title">📋 الأجهزة المتاحة</div>
+          <span id="devices-count" style="font-size:12px; color:var(--text-muted); font-weight:500;">0 جهاز</span>
+          <button class="btn btn-ghost btn-sm" onclick="loadAllDevices()" title="تحديث">🔄</button>
+        </div>
+        <div class="modal-body" style="max-height:60vh; overflow-y:auto;">
+          <div id="devices-list">
+            <!-- سيتم ملؤها من JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+      <div id="spanel-drawer" style="display:none;">
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:180px;">الإعداد</th>
+                <th style="width:140px;">القيمة</th>
+                <th style="width:80px;">الحالة</th>
+                <th>الوصف</th>
+              </tr>
+            </thead>
+            <tbody id="drawer-settings-body">
+              <tr><td colspan="4" class="empty-state"><p>جاري التحميل...</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- الدليفري Panel -->
+   <div id="spanel-delivery" style="display:none;">
+
+  <!-- ── Sub-tabs ── -->
+  <div style="display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:20px;">
+    <button class="modal-tab active" id="dtab-list"
+            onclick="switchDeliveryTab('list')"
+            style="font-size:13px; padding:8px 16px;">
+      🏍️ الطيارين
+    </button>
+    <button class="modal-tab" id="dtab-add"
+            onclick="switchDeliveryTab('add')"
+            style="font-size:13px; padding:8px 16px;">
+      ➕ إضافة طيار
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       TAB 1 — قائمة الطيارين
+  ══════════════════════════════════════════ -->
+  <div id="dpanel-list">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <!-- Search -->
+      <div style="position:relative; width:220px;">
+        <span style="position:absolute; right:10px; top:50%; transform:translateY(-50%);
+                     color:var(--text-muted); font-size:14px; pointer-events:none;">🔍</span>
+        <input id="rider-search" type="text" placeholder="ابحث باسم أو هاتف..."
+               oninput="filterRiders()"
+               style="width:100%; padding:7px 32px 7px 10px; font-size:13px;
+                      border:1px solid var(--border); border-radius:8px;
+                      background:var(--bg); color:var(--text);
+                      box-sizing:border-box; outline:none;" />
+      </div>
+      <!-- Filter active/inactive -->
+      <div style="display:flex; gap:6px;">
+        <button onclick="filterByStatus('all')" id="rfil-all"
+                class="btn btn-primary" style="font-size:12px; padding:6px 14px;">
+          الكل
+        </button>
+        <button onclick="filterByStatus('active')" id="rfil-active"
+                class="btn" style="font-size:12px; padding:6px 14px;">
+          نشط
+        </button>
+        <button onclick="filterByStatus('inactive')" id="rfil-inactive"
+                class="btn" style="font-size:12px; padding:6px 14px;">
+          غير نشط
+        </button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:44px;"></th>
+            <th>الطيار</th>
+            <th style="width:130px;">الهاتف</th>
+            <th style="width:120px;">الوسيلة</th>
+            <th style="width:130px;">نوع الراتب</th>
+            <th style="width:90px;">الحالة</th>
+            <th style="width:90px;">إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="riders-body">
+          <tr><td colspan="7" class="empty-state"><p>جاري التحميل...</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       TAB 2 — إضافة / تعديل طيار
+  ══════════════════════════════════════════ -->
+  <div id="dpanel-add" style="display:none;">
+
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <div>
+        <div class="page-title" id="rider-form-title">إضافة طيار جديد</div>
+        <div class="page-subtitle">أدخل بيانات الطيار ثم اضغط حفظ</div>
+      </div>
+      <!-- Status badge -->
+      <div id="rider-status-badge"
+           style="display:inline-flex; align-items:center; gap:6px; font-size:12px;
+                  font-weight:500; padding:4px 12px; border-radius:99px;
+                  background:#e6f4ee; color:#1a7a4a;">
+        <span id="rider-status-dot"
+              style="width:7px; height:7px; border-radius:50%; background:#1D9E75;
+                     display:inline-block;"></span>
+        <span id="rider-status-text">نشط</span>
+      </div>
+    </div>
+
+    <!-- ─── Section: البيانات الشخصية ─── -->
+    <div style="background:var(--surface,#fff); border:1px solid var(--border);
+                border-radius:10px; padding:18px; margin-bottom:16px;">
+      <div style="font-size:11px; font-weight:600; color:var(--text-muted);
+                  text-transform:uppercase; letter-spacing:.06em;
+                  border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
+        البيانات الشخصية
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+        <!-- اسم -->
+        <div class="field" id="dfield-name">
+          <label>اسم الطيار <span style="color:#e24b4a;">*</span></label>
+          <input type="text" id="d-rider-name" placeholder="الاسم كامل"
+                 oninput="dClearErr('dfield-name')" />
+          <span id="derr-name"
+                style="font-size:11px; color:#e24b4a; display:none;">
+            الاسم مطلوب
+          </span>
+        </div>
+        <!-- هاتف -->
+        <div class="field" id="dfield-phone">
+          <label>رقم الهاتف <span style="color:#e24b4a;">*</span></label>
+          <input type="tel" id="d-rider-phone" placeholder="01xxxxxxxxx"
+                 oninput="dClearErr('dfield-phone')" />
+          <span id="derr-phone"
+                style="font-size:11px; color:#e24b4a; display:none;">
+            رقم غير صحيح (11 رقم يبدأ بـ 01)
+          </span>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+        <!-- بطاقة -->
+        <div class="field" id="dfield-nid">
+          <label>رقم البطاقة الوطنية</label>
+          <input type="text" id="d-rider-nid" placeholder="14 رقم" maxlength="14"
+                 oninput="dLimitNID(this); dClearErr('dfield-nid')" />
+          <span id="derr-nid"
+                style="font-size:11px; color:#e24b4a; display:none;">
+            يجب أن يكون 14 رقم بالضبط
+          </span>
+        </div>
+        <!-- لوحة -->
+        <div class="field">
+          <label>رقم اللوحة المعدنية</label>
+          <input type="text" id="d-rider-plate" placeholder="مثال: أ ب ج 1234" />
+        </div>
+      </div>
+      <!-- عنوان -->
+      <div class="field">
+        <label>العنوان السكني</label>
+        <textarea id="d-rider-address" placeholder="المدينة، الشارع، رقم المبنى..."
+                  style="resize:vertical; min-height:68px;"></textarea>
+      </div>
+    </div>
+
+    <!-- ─── Section: البيانات المهنية ─── -->
+    <div style="background:var(--surface,#fff); border:1px solid var(--border);
+                border-radius:10px; padding:18px; margin-bottom:16px;">
+      <div style="font-size:11px; font-weight:600; color:var(--text-muted);
+                  text-transform:uppercase; letter-spacing:.06em;
+                  border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
+        البيانات المهنية
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="field">
+          <label>نوع وسيلة التوصيل</label>
+          <select id="d-vehicle-type">
+            <option value="">اختر...</option>
+            <option value="motorcycle">🏍️ موتوسيكل</option>
+            <option value="bicycle">🚲 عجلة</option>
+            <option value="scooter">🛵 سكوتر</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>نوع الراتب</label>
+          <select id="d-salary-type" onchange="dToggleCommission(this)">
+            <option value="">اختر...</option>
+            <option value="fixed">ثابت</option>
+            <option value="commission">عمولة</option>
+            <option value="both">ثابت + عمولة</option>
+          </select>
+        </div>
+      </div>
+      <!-- عمولة — تظهر فقط عند الاختيار -->
+      <div id="d-commission-wrap" style="margin-top:12px; display:none; max-width:220px;">
+        <div class="field">
+          <label>قيمة العمولة لكل أوردر (جنيه)</label>
+          <input type="number" id="d-commission-value" placeholder="0.00" min="0" step="0.5" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Section: المرفقات ─── -->
+    <div style="background:var(--surface,#fff); border:1px solid var(--border);
+                border-radius:10px; padding:18px; margin-bottom:16px;">
+      <div style="font-size:11px; font-weight:600; color:var(--text-muted);
+                  text-transform:uppercase; letter-spacing:.06em;
+                  border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
+        المرفقات
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
+
+        <!-- بطاقة شخصية -->
+        <div class="field">
+          <label style="font-size:12px;">البطاقة الشخصية (أمام/خلف)</label>
+          <label for="d-nid-upload" style="cursor:pointer;">
+            <div style="border:1.5px dashed var(--border); border-radius:8px; padding:16px 10px;
+                        text-align:center; transition:background .15s;"
+                 onmouseover="this.style.background='var(--bg-hover,#f5f5f5)'"
+                 onmouseout="this.style.background=''">
+              <div style="font-size:22px; margin-bottom:4px;">🪪</div>
+              <div style="font-size:12px; font-weight:500; color:var(--text);">ارفع صورة</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">PNG/JPG · حتى 5MB</div>
+            </div>
+          </label>
+          <input type="file" id="d-nid-upload" accept="image/*" multiple style="display:none;"
+                 onchange="dPreviewImg(this,'d-nid-prev','d-nid-name')" />
+          <img id="d-nid-prev" alt="" style="display:none; width:100%; height:70px;
+               object-fit:cover; border-radius:6px; margin-top:6px;" />
+          <div id="d-nid-name" style="font-size:11px; color:var(--text-muted);
+               margin-top:4px; display:none;"></div>
+        </div>
+
+        <!-- رخصة قيادة -->
+        <div class="field">
+          <label style="font-size:12px;">رخصة القيادة</label>
+          <label for="d-license-upload" style="cursor:pointer;">
+            <div style="border:1.5px dashed var(--border); border-radius:8px; padding:16px 10px;
+                        text-align:center; transition:background .15s;"
+                 onmouseover="this.style.background='var(--bg-hover,#f5f5f5)'"
+                 onmouseout="this.style.background=''">
+              <div style="font-size:22px; margin-bottom:4px;">📄</div>
+              <div style="font-size:12px; font-weight:500; color:var(--text);">ارفع صورة</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">PNG/JPG · حتى 5MB</div>
+            </div>
+          </label>
+          <input type="file" id="d-license-upload" accept="image/*" style="display:none;"
+                 onchange="dPreviewImg(this,'d-license-prev','d-license-name')" />
+          <img id="d-license-prev" alt="" style="display:none; width:100%; height:70px;
+               object-fit:cover; border-radius:6px; margin-top:6px;" />
+          <div id="d-license-name" style="font-size:11px; color:var(--text-muted);
+               margin-top:4px; display:none;"></div>
+        </div>
+
+        <!-- صورة شخصية -->
+        <div class="field">
+          <label style="font-size:12px;">صورة شخصية للطيار</label>
+          <label for="d-photo-upload" style="cursor:pointer;">
+            <div style="border:1.5px dashed var(--border); border-radius:8px; padding:16px 10px;
+                        text-align:center; transition:background .15s;"
+                 onmouseover="this.style.background='var(--bg-hover,#f5f5f5)'"
+                 onmouseout="this.style.background=''">
+              <div style="font-size:22px; margin-bottom:4px;">🧑</div>
+              <div style="font-size:12px; font-weight:500; color:var(--text);">ارفع صورة</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">PNG/JPG · حتى 2MB</div>
+            </div>
+          </label>
+          <input type="file" id="d-photo-upload" accept="image/*" style="display:none;"
+                 onchange="dPreviewImg(this,'d-photo-prev','d-photo-name')" />
+          <img id="d-photo-prev" alt="" style="display:none; width:100%; height:70px;
+               object-fit:cover; border-radius:6px; margin-top:6px;" />
+          <div id="d-photo-name" style="font-size:11px; color:var(--text-muted);
+               margin-top:4px; display:none;"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── Section: حالة الطيار ─── -->
+    <div style="background:var(--surface,#fff); border:1px solid var(--border);
+                border-radius:10px; padding:18px; margin-bottom:20px;">
+      <div style="font-size:11px; font-weight:600; color:var(--text-muted);
+                  text-transform:uppercase; letter-spacing:.06em;
+                  border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
+        حالة الطيار
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:14px; font-weight:500; color:var(--text);">تفعيل الطيار</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+            عند التعطيل لن يظهر الطيار في قائمة التعيين
+          </div>
+        </div>
+        <!-- Toggle switch — pure CSS, no extra classes needed -->
+        <label style="position:relative; width:44px; height:24px; flex-shrink:0; cursor:pointer;">
+          <input type="checkbox" id="d-rider-active" checked
+                 onchange="dUpdateStatus(this)"
+                 style="opacity:0; width:0; height:0; position:absolute;" />
+          <span id="d-toggle-track"
+                style="position:absolute; inset:0; background:#ccc; border-radius:24px;
+                       transition:background .2s;"></span>
+          <span id="d-toggle-thumb"
+                style="position:absolute; top:3px; left:3px; width:18px; height:18px;
+                       background:#fff; border-radius:50%; transition:transform .2s;
+                       pointer-events:none;"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ─── Buttons ─── -->
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn" onclick="dResetForm()">إلغاء</button>
+      <button class="btn btn-primary" onclick="dSubmitForm()">💾 حفظ الطيار</button>
+    </div>
+
+  </div><!-- /dpanel-add -->
+
+</div>
+      <div id="spanel-zone" style="display:none;">
+  <div style="padding:0 0 24px;">
+
+    <div style="display:flex;gap:0;border-bottom:0.5px solid var(--color-border-secondary);margin-bottom:20px;">
+      <button class="modal-tab active" id="ztab-list" onclick="switchZoneTab('list')">🗺️ المناطق</button>
+      <button class="modal-tab" id="ztab-add" onclick="switchZoneTab('add')">➕ إضافة منطقة</button>
+    </div>
+
+    <!-- ══ TAB: القائمة ══ -->
+    <div id="zpanel-list">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div style="position:relative;width:200px;">
+          <span style="position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--color-text-secondary);pointer-events:none;">🔍</span>
+          <input type="text" placeholder="ابحث باسم المنطقة..." oninput="filterZones(this.value)"
+                 style="width:100%;padding:7px 30px 7px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--r-md);background:var(--color-background-primary);color:var(--color-text-primary);font-family:inherit;outline:none;"/>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="filterZoneStatus('all')" id="zfil-all" class="btn btn-primary btn-sm">الكل</button>
+          <button onclick="filterZoneStatus('active')" id="zfil-active" class="btn btn-sm">نشط</button>
+          <button onclick="filterZoneStatus('inactive')" id="zfil-inactive" class="btn btn-sm">معطل</button>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px;">
+        <div style="background:var(--color-background-secondary);border-radius:var(--r-md);padding:12px 14px;">
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">إجمالي المناطق</div>
+          <div id="stat-total" style="font-size:22px;font-weight:500;">3</div>
+        </div>
+        <div style="background:#E1F5EE;border-radius:var(--r-md);padding:12px 14px;">
+          <div style="font-size:12px;color:#0F6E56;margin-bottom:4px;">نشطة</div>
+          <div id="stat-active" style="font-size:22px;font-weight:500;color:#085041;">2</div>
+        </div>
+        <div style="background:#F1EFE8;border-radius:var(--r-md);padding:12px 14px;">
+          <div style="font-size:12px;color:#5F5E5A;margin-bottom:4px;">معطلة</div>
+          <div id="stat-inactive" style="font-size:22px;font-weight:500;color:#444441;">1</div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>اسم المنطقة</th>
+              <th>الوصف / النطاق</th>
+              <th style="width:100px;">سعر التوصيل</th>
+              <th style="width:90px;">الوقت المتوقع</th>
+              <th style="width:80px;">الحالة</th>
+              <th style="width:100px;">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="zones-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ TAB: الإضافة / التعديل ══ -->
+    <div id="zpanel-add" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+          <div style="font-size:18px;font-weight:500;" id="zone-form-title">إضافة منطقة جديدة</div>
+          <div style="font-size:13px;color:var(--color-text-secondary);margin-top:2px;">أدخل بيانات المنطقة ثم اضغط حفظ</div>
+        </div>
+        <span id="zstatus-badge" class="badge badge-on">
+          <span id="zstatus-dot" style="width:7px;height:7px;border-radius:50%;background:#1D9E75;display:inline-block;"></span>
+          <span id="zstatus-text">نشط</span>
+        </span>
+      </div>
+
+      <div class="card-box">
+        <div class="section-head">بيانات المنطقة</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div class="field">
+            <label>اسم المنطقة <span style="color:#E24B4A;">*</span></label>
+            <input type="text" id="z-name" placeholder="مثال: المعادي، مدينة نصر..."/>
+          </div>
+          <div class="field">
+            <label>سعر التوصيل (جنيه) <span style="color:#E24B4A;">*</span></label>
+            <input type="number" id="z-price" placeholder="0.00" min="0" step="0.5"/>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div class="field">
+            <label>الوقت المتوقع للتوصيل</label>
+            <select id="z-eta">
+              <option value="">اختر...</option>
+              <option value="15-20 دقيقة">15–20 دقيقة</option>
+              <option value="20-30 دقيقة">20–30 دقيقة</option>
+              <option value="30-45 دقيقة">30–45 دقيقة</option>
+              <option value="45-60 دقيقة">45–60 دقيقة</option>
+              <option value="60+ دقيقة">60+ دقيقة</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>الحد الأدنى للطلب (جنيه)</label>
+            <input type="number" id="z-min-order" placeholder="0" min="0" step="1"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>وصف / نطاق المنطقة</label>
+          <textarea id="z-desc" placeholder="مثال: يشمل شوارع X، Y، Z — من ميدان ... حتى ..."
+                    style="resize:vertical;min-height:68px;"></textarea>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-head">إعدادات إضافية</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="field">
+            <label>سعر التوصيل بعد منتصف الليل (اختياري)</label>
+            <input type="number" id="z-night-price" placeholder="0.00" min="0" step="0.5"/>
+          </div>
+          <div class="field">
+            <label>حد أقصى لعدد الطلبات في نفس الوقت</label>
+            <input type="number" id="z-max-orders" placeholder="بلا حد" min="1" step="1"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ تم إصلاح الـ Toggle Switch -->
+      <div class="card-box">
+        <div class="section-head">حالة المنطقة</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:14px;font-weight:500;">تفعيل المنطقة</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;">عند التعطيل لن تظهر هذه المنطقة عند إنشاء الأوردر</div>
+          </div>
+            <label class="toggle-switch" style="display:flex;align-items:center;cursor:pointer;">
+            <input type="checkbox" id="z-active" checked>
+            <span class="toggle-track">
+              <span class="toggle-knob" id="z-knob"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn" onclick="zResetForm()">إلغاء</button>
+        <button class="btn btn-primary" onclick="zSubmitForm()">💾 حفظ المنطقة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </div>
+
+    <!-- TABLES SECTION -->
+    <div class="section" id="section-tables">
+      <div style="display:flex; align-items:center; justify-content:space-between;
+        padding:20px 28px; border-bottom:1px solid var(--border);">
+        <div>
+          <div class="page-title">الصالة</div>
+          <div class="page-subtitle" id="tables-subtitle">جاري التحميل...</div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="loadTables()">🔄 تحديث</button>
+          <button class="btn btn-ghost admin-only" onclick="openAddTablesModal()">⚙️ إدارة الطاولات</button>
+        </div>
+      </div>
+      <div id="tables-grid"
+        style="padding:24px 28px; display:grid;
+        grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));
+        gap:16px; align-content:start;">
+        <div class="empty-state"><p>جاري التحميل...</p></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- MODAL: إضافات وكومنت -->
+<div class="modal-overlay" id="modal-item-options">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="item-options-title">خيارات الصنف</div>
+      <button class="modal-close" onclick="closeModal('modal-item-options')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:18px;">
+        <div style="font-size:11px; font-weight:600; color:var(--text-muted);
+          margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border);">
+          الإضافات
+        </div>
+        <div id="extras-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <button onclick="addCustomExtra()"
+          style="margin-top:10px; width:100%; padding:9px; border:1.5px dashed var(--border);
+          border-radius:var(--radius-sm); background:transparent; color:var(--text-muted);
+          font-size:12px; font-family:inherit; cursor:pointer; transition:all 0.15s;"
+          onmouseover="this.style.borderColor='var(--gold)'"
+          onmouseout="this.style.borderColor='var(--border)'">
+          + إضافة مخصصة
+        </button>
+      </div>
+      <div>
+        <div style="font-size:11px; font-weight:600; color:var(--text-muted);
+          margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--border);">
+          ملاحظة للمطبخ
+        </div>
+        <textarea id="item-comment" placeholder="مثال: بدون بصل، مشوي كويس..."
+          style="width:100%; min-height:75px; resize:none; background:var(--surface2);
+          border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;
+          color:var(--text); font-size:13px; font-family:inherit; outline:none;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-item-options')">إلغاء</button>
+      <button class="btn btn-primary" onclick="confirmItemOptions()">✅ تأكيد</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="module-customers" style="display: none;">
+    <div style="position: absolute; top: 15px; right: 20px; z-index: 1000;">
+        <button onclick="closeCustomersModule()" style="background: none; border: none; font-size: 28px; cursor: pointer; color: var(--text-muted); padding: 5px 10px; border-radius: 50%; transition: all 0.2s;" 
+                onmouseover="this.style.background='rgba(0,0,0,0.1)'" 
+                onmouseout="this.style.background='none'">✕</button>
+    </div>
+    <div style="display: flex; gap: 20px; height: 100%; padding: 20px;">
+        
+        <!-- panel-left -->
+        <div class="panel-left" style="flex: 0.8; overflow-y: auto;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span style="font-size:16px;">👤</span>
+                    بيانات العميل
+                    <span id="customer-tag" class="tag" style="display:none;">موجود</span>
+                </div>
+            </div>
+            <div class="panel-body scroll-area" id="left-body">
+                <div class="field-row">
+                    <div class="field-label">الرقم الأساسي (بحث تلقائي)</div>
+                    <div class="search-wrap">
+                        <span class="search-icon">📞</span>
+                        <input type="tel" id="phone1" placeholder="01xxxxxxxxx" maxlength="11" oninput="onPhoneInput(this)"/>
+                        <div class="search-status"><div class="dot-spin" id="search-spin"></div></div>
+                    </div>
+                </div>
+
+                <div id="state-empty" class="slide-in">
+                    <div class="big-icon">🔍</div>
+                    <div style="font-size:13px;margin-bottom:6px;">أدخل رقم الهاتف للبحث</div>
+                    <div style="font-size:11px;">يتم البحث تلقائياً بعد إدخال 11 رقم</div>
+                </div>
+
+                <div id="state-loading" style="display:none;">
+                    <div class="loading-ring"></div>
+                    <div style="font-size:12px;color:var(--muted);">جاري البحث...</div>
+                </div>
+
+                <div id="state-new-customer" class="slide-in">
+                    <div class="new-form-box">
+                        <div class="new-form-title">✨ عميل جديد — أدخل البيانات</div>
+                        <div class="field-row">
+                            <div class="field-label">اسم العميل *</div>
+                            <input type="text" id="new-name" placeholder="الاسم كاملاً"/>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-label">رقم ثانوي <span class="optional-tag">اختياري</span></div>
+                            <input type="tel" id="new-phone2" placeholder="01xxxxxxxxx"/>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-label">العنوان *</div>
+                            <input type="text" id="new-addr1" placeholder="الشارع، الحي، المدينة"/>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-label">الإيريا / الزون *</div>
+                           <!-- بدل: <input id="new-zone" ...> -->
+                    <div class="zone-wrap">
+                      <input type="text" class="zone-input" id="inp-zone-new" placeholder="ابحث باسم الزون..."
+                        autocomplete="off"
+                        oninput="zoneSearch('new')"
+                        onfocus="zoneSearch('new')"
+                        onblur="setTimeout(()=>zoneClose('new'),200)"
+                        onkeydown="zoneKey(event,'new')">
+                      <div class="zone-dropdown" id="drop-zone-new"></div>
+                    </div>
+                    <div class="zone-info" id="info-zone-new" style="display:none;"></div>
+                        </div>
+                        <div class="inline-3">
+                            <div class="field-row">
+                                <div class="field-label">عمارة <span class="optional-tag">اختياري</span></div>
+                                <input type="text" id="new-building" placeholder="رقم أو اسم"/>
+                            </div>
+                            <div class="field-row">
+                                <div class="field-label">دور <span class="optional-tag">اختياري</span></div>
+                                <input type="text" id="new-floor" placeholder="١، ٢..."/>
+                            </div>
+                            <div class="field-row">
+                                <div class="field-label">شقة <span class="optional-tag">اختياري</span></div>
+                                <input type="text" id="new-apt" placeholder="٢أ..."/>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-label">نوع العنوان</div>
+                            <select id="new-addr-type">
+                                <option value="home">🏠 منزل</option>
+                                <option value="work">🏢 عمل</option>
+                                <option value="other">📍 أخرى</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:4px;">
+                            <button class="btn btn-primary" style="flex:1;" onclick="saveNewCustomer()">💾 حفظ وبدء الطلب</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="state-existing-customer" class="slide-in">
+                    <div class="customer-header">
+                        <div class="avatar" id="cust-avatar">أح</div>
+                        <div style="flex:1;">
+                            <div class="customer-name" id="cust-name">أحمد محمود</div>
+                            <div class="customer-sub" id="cust-phone2">رقم ثانوي: —</div>
+                        </div>
+                        <button class="btn btn-ghost btn-sm" onclick="editCustomer()">✏️</button>
+                    </div>
+
+                    <div class="active-order-strip" id="active-order-strip" style="display:none;">
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                            <span style="font-size:14px;">⚠️</span>
+                            <span style="font-size:12px;font-weight:600;color:var(--orange);">يوجد أوردر نشط</span>
+                            <span class="badge badge-orange" id="active-order-status">يتم التحضير</span>
+                        </div>
+                        <div style="font-size:11px;color:var(--muted);" id="active-order-info"></div>
+                        <div class="progress-dots" id="active-progress">
+                            <div class="prog-dot done"></div>
+                            <div style="flex:1;height:2px;background:var(--green);border-radius:1px;"></div>
+                            <div class="prog-dot active"></div>
+                            <div style="flex:1;height:2px;background:var(--border);border-radius:1px;"></div>
+                            <div class="prog-dot"></div>
+                            <div style="flex:1;height:2px;background:var(--border);border-radius:1px;"></div>
+                            <div class="prog-dot"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-grid">
+                        <div class="stat-box"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">إجمالي الطلبات</div></div>
+                        <div class="stat-box"><div class="stat-num" id="stat-month" style="color:var(--blue);">0</div><div class="stat-lbl">هذا الشهر</div></div>
+                        <div class="stat-box"><div class="stat-num" id="stat-value" style="color:var(--gold);font-size:15px;">0</div><div class="stat-lbl">إجمالي (ج)</div></div>
+                    </div>
+
+                   <div style="margin-bottom:8px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="section-label">العناوين المسجلة</div>
+        <button class="btn btn-ghost btn-sm" onclick="showAddNewAddr()">+ إضافة</button>
+    </div>
+    <div id="addr-list"></div>
+    <div id="new-addr-form" style="display:none;" class="slide-in">
+        <div style="background:var(--bg3);border:1px dashed var(--border);border-radius:var(--radius-sm);padding:10px;margin-top:6px;">
+            <div class="field-row">
+                <input type="text" id="extra-addr-val" placeholder="الشارع، الحي..."/>
+            </div>
+            <div class="field-row">
+                <div class="field-label">الإيريا / الزون *</div>
+                <div class="zone-wrap">
+                    <input type="text" class="zone-input" id="inp-zone-extra" placeholder="ابحث باسم الزون..."
+                        autocomplete="off"
+                        oninput="zoneSearch('extra')"
+                        onfocus="zoneSearch('extra')"
+                        onblur="setTimeout(()=>zoneClose('extra'),200)"
+                        onkeydown="zoneKey(event,'extra')">
+                    <div class="zone-dropdown" id="drop-zone-extra"></div>
+                </div>
+                <div class="zone-info-bar" id="info-zone-extra" style="display:none;"></div>
+            </div>
+            <div class="inline-3" style="margin-bottom:8px;">
+                <div>
+                    <div class="field-label">عمارة <span class="optional-tag">اختياري</span></div>
+                    <input type="text" id="extra-building" placeholder="رقم"/>
+                </div>
+                <div>
+                    <div class="field-label">دور <span class="optional-tag">اختياري</span></div>
+                    <input type="text" id="extra-floor" placeholder="١"/>
+                </div>
+                <div>
+                    <div class="field-label">شقة <span class="optional-tag">اختياري</span></div>
+                    <input type="text" id="extra-apt" placeholder="أ"/>
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+                <select id="extra-addr-type" style="flex:1;">
+                    <option value="home">🏠 منزل</option>
+                    <option value="work">🏢 عمل</option>
+                    <option value="other">📍 أخرى</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="addExtraAddress()">حفظ</button>
+                <button class="btn btn-ghost btn-sm" onclick="hideAddAddr()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+                    <hr class="divider"/>
+
+                    <!-- ORDER SECTION -->
+                    <div class="order-section">
+                        <div class="order-section-title">🛒 عمل أوردر جديد</div>
+
+                      <div class="field-row">
+    <div class="field-label">عنوان التوصيل *</div>
+    <select id="order-addr-select" onchange="onOrderAddrChange()">
+        <option value="">-- اختر العنوان --</option>
+        <option value="new">✏️ عنوان جديد</option>
+    </select>
+</div>
+
+<div id="order-new-addr-wrap" style="display:none;" class="slide-in">
+    <div class="field-row">
+        <input type="text" id="order-new-addr" placeholder="الشارع، الحي، المدينة..."/>
+    </div>
+</div>
+
+                        <div class="field-row">
+                            <div class="field-label">الإيريا / الزون *</div>
+                            <!-- بدل: <input id="new-zone" ...> -->
+                            <div class="zone-wrap">
+                              <input type="text" class="zone-input" id="inp-zone-order" placeholder="ابحث باسم الزون..."
+                                autocomplete="off"
+                                oninput="zoneSearch('order')"
+                                onfocus="zoneSearch('order')"
+                                onblur="setTimeout(()=>zoneClose('order'),200)"
+                                onkeydown="zoneKey(event,'order')">
+                              <div class="zone-dropdown" id="drop-zone-order"></div>
+                            </div>
+                            <div class="zone-info-bar" id="info-zone-order"></div>
+                        </div>
+
+                        <div class="inline-3" style="margin-bottom:12px;">
+                            <div>
+                                <div class="field-label">عمارة <span class="optional-tag">اختياري</span></div>
+                                <input type="text" id="order-building" placeholder="رقم أو اسم"/>
+                            </div>
+                            <div>
+                                <div class="field-label">دور <span class="optional-tag">اختياري</span></div>
+                                <input type="text" id="order-floor" placeholder="١، ٢..."/>
+                            </div>
+                            <div>
+                                <div class="field-label">شقة <span class="optional-tag">اختياري</span></div>
+                                <input type="text" id="order-apt" placeholder="٢أ..."/>
+                            </div>
+                        </div>
+
+                        <div class="order-confirm-box" id="order-summary" style="display:none;">
+                            <div class="order-confirm-row"><span class="order-confirm-label">العميل</span><span class="order-confirm-val" id="os-name">—</span></div>
+                            <div class="order-confirm-row"><span class="order-confirm-label">الزون</span><span class="order-confirm-val" id="os-zone">—</span></div>
+                            <div class="order-confirm-row"><span class="order-confirm-label">العنوان</span><span class="order-confirm-val" id="os-addr">—</span></div>
+                            <div class="order-confirm-row" id="os-detail-row" style="display:none;"><span class="order-confirm-label">تفاصيل</span><span class="order-confirm-val" id="os-detail">—</span></div>
+                        </div>
+
+                        <button class="btn btn-order" onclick="placeOrder()">✅ تأكيد العنوان</button>
+                      </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- panel-right -->
+        <div class="panel-right" style="flex: 1.5; overflow-y: auto;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span style="font-size:16px;">📊</span>
+                    <span id="right-panel-title">لوحة العميل</span>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:8px;" id="right-tabs">
+                    <button class="tab-btn active" onclick="switchTabDelvery('history',this)">سجل الطلبات</button>
+                    <button class="tab-btn" onclick="switchTabDelvery('profile',this)">بيانات الحساب</button>
+                </div>
+            </div>
+
+            <div class="panel-body scroll-area" id="right-body">
+                <div id="right-empty" class="right-empty">
+                    <div class="big">👤</div>
+                    <div style="font-size:14px;">ابحث عن عميل</div>
+                    <div style="font-size:11px;">ستظهر هنا لوحة معلومات العميل</div>
+                </div>
+
+                <div id="tab-history" style="display:none;" class="slide-in">
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
+                        <div class="stat-box"><div class="stat-num" id="rh-total">0</div><div class="stat-lbl">كل الطلبات</div></div>
+                        <div class="stat-box"><div class="stat-num" style="color:var(--green);" id="rh-paid">0</div><div class="stat-lbl">مكتملة</div></div>
+                        <div class="stat-box"><div class="stat-num" style="color:var(--red);" id="rh-cancelled">0</div><div class="stat-lbl">ملغية</div></div>
+                        <div class="stat-box"><div class="stat-num" style="color:var(--gold);font-size:15px;" id="rh-value">0</div><div class="stat-lbl">إجمالي ج</div></div>
+                    </div>
+                    <div class="field-row">
+                        <input type="text" id="hist-search" placeholder="🔍 بحث في الطلبات..." oninput="renderHistory()"/>
+                    </div>
+                    <div id="order-history-list"></div>
+                </div>
+
+                <div id="tab-profile" style="display:none;" class="slide-in">
+                    <div class="card">
+                        <div class="card-title">📝 بيانات العميل</div>
+                        <div class="field-row">
+                            <div class="field-label">الاسم</div>
+                            <input type="text" id="edit-name"/>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-label">الرقم الأساسي</div>
+                            <input type="tel" id="edit-phone1" readonly style="color:var(--muted);"/>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-label">الرقم الثانوي <span class="optional-tag">اختياري</span></div>
+                            <input type="tel" id="edit-phone2"/>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-label">ملاحظات <span class="optional-tag">اختياري</span></div>
+                            <textarea id="edit-notes" rows="3" style="resize:vertical;"></textarea>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:4px;">
+                            <button class="btn btn-primary" onclick="saveProfile()">💾 حفظ التعديلات</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCustomer()">🗑 حذف</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+  </div>
+
+<!-- MODAL: دفع الأوردر -->
+<div class="modal-overlay" id="modal-payment">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">💳 الدفع</div>
+      <button class="modal-close" onclick="closeModal('modal-payment')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:6px;">الإجمالي المطلوب</div>
+        <div style="font-size:36px; font-weight:700; color:var(--gold);" id="payment-total">0 ج</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">طريقة الدفع</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="pay-method active" id="pay-cash" onclick="selectPayMethod('cash')">💵 كاش</div>
+          <div class="pay-method" id="pay-card" onclick="selectPayMethod('card')">💳 كارت</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;" id="cash-wrap">
+        <label style="font-size:12px; color:var(--text-muted);">المبلغ المدفوع</label>
+        <input type="number" id="paid-amount" placeholder="0" oninput="calcChange()"
+          style="background:var(--surface2); border:1px solid var(--border);
+          border-radius:var(--radius-sm); padding:10px 12px; color:var(--text);
+          font-size:16px; font-family:inherit; outline:none; width:100%;"/>
+        <div style="display:flex; justify-content:space-between; margin-top:6px;
+          padding:10px 14px; background:var(--surface2); border-radius:var(--radius-sm);">
+          <span style="font-size:13px; color:var(--text-muted);">الباقي</span>
+          <span style="font-size:16px; font-weight:700; color:var(--success);" id="change-amount">0 ج</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-payment')">إلغاء</button>
+      <button class="btn btn-primary" onclick="confirmPayment();">✅ تأكيد الدفع</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit Menu Item -->
+<div class="modal-overlay" id="modal-item">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-item-title">إضافة صنف جديد</div>
+      <button class="modal-close" onclick="closeModal('modal-item')">×</button>
+    </div>
+    <div style="display:flex; border-bottom:1px solid var(--border); padding:0 24px;">
+      <button class="modal-tab active" id="tab-manual" onclick="switchTab('manual')">✏️ إدخال يدوي</button>
+      <button class="modal-tab" id="tab-excel" onclick="switchTab('excel')">📊 رفع Excel</button>
+    </div>
+    <div id="panel-manual">
+      <div class="modal-body">
+        <input type="hidden" id="item-id"/>
+        <div class="form-row">
+          <div class="field"><label>اسم الصنف (عربي)</label><input id="item-nameAr" placeholder="برجر الشيف"/></div>
+          <div class="field"><label>اسم الصنف (إنجليزي)</label><input id="item-name" placeholder="Chef Burger" dir="ltr"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>كود المنتج (SKU)</label><input id="item-sku" placeholder="BRG-001" dir="ltr"/></div>
+          <div class="field">
+            <label>الفئة</label>
+            <select id="item-category"><option value="">— اختر فئة —</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>سعر الأفراد (جنيه)</label><input type="number" id="item-price" placeholder="89"/></div>
+          <div class="field"><label>سعر الشركات (جنيه)</label><input type="number" id="item-corporatePrice" placeholder="اتركه فارغ لو مفيش"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>وقت التحضير (دقيقة)</label><input type="number" id="item-prep" placeholder="15"/></div>
+          <div class="field">
+            <label>الطابعة</label>
+            <select id="item-printer"><option value="">— بدون طابعة محددة —</option></select>
+          </div>
+        </div>
+        <div class="field"><label>الوصف</label><textarea id="item-desc" placeholder="وصف مختصر للصنف..."></textarea></div>
+        <div class="field">
+          <label style="margin-bottom:10px; display:block;">إعدادات الـ Scan</label>
+          <div style="display:flex; gap:10px;">
+            <label class="perm-label" style="flex:1;">
+              <input type="radio" name="scan-behavior" id="scan-direct" value="direct" checked/>
+              ⚡ إضافة مباشرة (بدون popup)
+            </label>
+            <label class="perm-label" style="flex:1;">
+              <input type="radio" name="scan-behavior" id="scan-popup" value="popup"/>
+              🔧 فتح خيارات (popup)
+            </label>
+          </div>
+        </div>
+        <div class="field">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <label style="margin:0;">الإضافات</label>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="addExtraRow()">+ إضافة</button>
+          </div>
+          <div id="extras-editor" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-item')">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveItem()">حفظ الصنف</button>
+      </div>
+    </div>
+    <div id="panel-excel" style="display:none;">
+      <div class="modal-body">
+        <div style="background:var(--gold-dim); border:1px solid rgba(201,168,76,0.25);
+          border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:18px;">
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">حمّل القالب الجاهز واملاه بالبيانات</p>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost btn-sm" onclick="downloadTemplate()">⬇️ تحميل قالب Excel</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportMenu()">📤 تصدير المنيو الحالي</button>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">أعمدة الملف المطلوبة:</p>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">nameAr <span style="color:var(--danger)">*</span></span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">name <span style="color:var(--danger)">*</span></span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">price <span style="color:var(--danger)">*</span></span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">category <span style="color:var(--danger)">*</span></span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">sku</span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">corporatePrice</span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">description</span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">preparationTime</span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">printerName</span>
+            <span style="font-size:11px; padding:3px 10px; border-radius:20px; background:var(--surface2); color:var(--text-muted);">scanDirect</span>
+          </div>
+        </div>
+        <div id="excel-drop-zone"
+          style="border:2px dashed var(--border); border-radius:var(--radius);
+          padding:32px 20px; text-align:center; cursor:pointer; transition:all 0.2s;"
+          onclick="document.getElementById('excel-file-input').click()"
+          ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <div style="font-size:32px; margin-bottom:8px;">📊</div>
+          <p style="font-size:14px; color:var(--text-muted);">اسحب ملف Excel هنا أو اضغط للاختيار</p>
+          <p style="font-size:12px; color:var(--text-dim); margin-top:4px;">.xlsx أو .xls فقط</p>
+        </div>
+        <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none;" onchange="handleFileSelect(event)"/>
+        <div id="excel-preview" style="display:none; margin-top:16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <p style="font-size:13px; font-weight:500;">معاينة البيانات</p>
+            <span id="excel-count" style="font-size:12px; color:var(--text-muted);"></span>
+          </div>
+          <div style="max-height:200px; overflow-y:auto; border:1px solid var(--border); border-radius:var(--radius-sm);">
+            <table style="width:100%; font-size:12px; border-collapse:collapse;">
+              <thead>
+                <tr style="background:var(--surface2); position:sticky; top:0;">
+                  <th style="padding:8px 12px; text-align:right; color:var(--text-muted);">الاسم (عربي)</th>
+                  <th style="padding:8px 12px; text-align:right; color:var(--text-muted);">SKU</th>
+                  <th style="padding:8px 12px; text-align:right; color:var(--text-muted);">الفئة</th>
+                  <th style="padding:8px 12px; text-align:right; color:var(--text-muted);">السعر</th>
+                  <th style="padding:8px 12px; text-align:right; color:var(--text-muted);">الطابعة</th>
+                  <th style="padding:8px 12px; text-align:center; color:var(--text-muted);">الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="excel-preview-body"></tbody>
+            </table>
+          </div>
+          <div id="excel-errors" style="display:none; margin-top:10px;
+            background:rgba(224,85,85,0.08); border:1px solid rgba(224,85,85,0.25);
+            border-radius:var(--radius-sm); padding:10px 14px;">
+            <p style="font-size:12px; color:var(--danger); font-weight:500; margin-bottom:6px;">⚠️ صفوف بها أخطاء:</p>
+            <ul id="excel-errors-list" style="margin:0; padding-right:16px; font-size:12px; color:var(--danger);"></ul>
+          </div>
+        </div>
+        <div id="excel-progress" style="display:none; margin-top:16px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+            <span>جاري الرفع...</span>
+            <span id="excel-progress-text">0%</span>
+          </div>
+          <div style="background:var(--border); border-radius:4px; height:6px; overflow:hidden;">
+            <div id="excel-progress-bar" style="height:100%; width:0%; background:var(--gold); transition:width 0.3s;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-item')">إلغاء</button>
+        <button class="btn btn-ghost btn-sm" id="excel-reset-btn" style="display:none;" onclick="resetExcelUpload()">🔄 ملف جديد</button>
+        <button class="btn btn-primary" id="excel-upload-btn" onclick="uploadExcel()" style="display:none;">⬆️ رفع الأصناف</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit User -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-user-title">مستخدم جديد</div>
+      <button class="modal-close" onclick="closeModal('modal-user')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="field"><label>الاسم</label><input id="user-name" placeholder="اسم الموظف"/></div>
+        <div class="field">
+          <label>الدور</label>
+          <select id="user-role">
+            <option value="cashier">كاشير</option>
+            <option value="waiter">نادل</option>
+            <option value="kitchen">مطبخ</option>
+            <option value="delivery">توصيل</option>
+            <option value="admin">أدمن</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>كود الدخول (8 أرقام)</label>
+          <input id="user-code" placeholder="اتركه فارغ للإبقاء على القديم"
+            maxlength="8" inputmode="numeric" dir="ltr"
+            style="letter-spacing:4px; font-size:16px; font-weight:700;"/>
+        </div>
+        <div class="field">
+          <label>التليفون (اختياري)</label>
+          <input id="user-phone" placeholder="01xxxxxxxxx" dir="ltr"/>
+        </div>
+      </div>
+      <div class="permissions-section">
+        <p class="permissions-title">🔐 الصلاحيات</p>
+        <div class="permissions-grid">
+          <label class="perm-label" style="grid-column:1/-1;">
+            <input type="checkbox" id="perm-isSuperAdmin"/>
+            <span>👑 سوبر أدمن (كل الصلاحيات)</span>
+          </label>
+          <label class="perm-label"><input type="checkbox" id="perm-canCreateOrder"/> إنشاء أوردر</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canEditOrder"/> تعديل أوردر</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canPrintOrder"/> طباعة أوردر</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canCancelOrder"/> إلغاء أوردر</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canChangeOrderStatus"/> تغيير حالة الأوردر</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canCreateDineIn"/> أوردر صالة</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canCreateDelivery"/> أوردر توصيل</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canCreateKitchen"/> أوردر مطبخ</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canAddProduct"/> إضافة منتجات</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canEditProduct"/> تعديل منتجات</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canAddUsers"/> إضافة مستخدمين</label>
+          <label class="perm-label"><input type="checkbox" id="perm-canAccessSettings"/> الوصول للإعدادات</label>
+          <label class="perm-label"><input type="checkbox" id="perm-openDoor"/> فتح الباب</label>
+          <label class="perm-label"><input type="checkbox" id="perm-startWorkCash"/> بداية عمل الكاشير</label>
+          <label class="perm-label"><input type="checkbox" id="perm-endWorkCash"/> نهاية عمل الكاشير</label>
+          <label class="perm-label"><input type="checkbox" id="perm-printedCopyReceipt"/> طباعة نسخة إيصال</label>
+          <label class="perm-label"><input type="checkbox" id="perm-showReports"/> عرض التقارير</label>
+          <label class="perm-label"><input type="checkbox" id="perm-showCustomers"/> عرض العملاء</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-user')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveUser()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Category -->
+<div class="modal-overlay" id="modal-category">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-cat-title">فئة جديدة</div>
+      <button class="modal-close" onclick="closeModal('modal-category')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cat-id"/>
+      <div class="form-row">
+        <div class="field"><label>اسم الفئة</label><input id="cat-name" placeholder="مشروبات"/></div>
+        <div class="field"><label>الأيقونة (emoji)</label><input id="cat-icon" placeholder="🍹" style="font-size:20px; text-align:center;"/></div>
+      </div>
+      <div class="field"><label>الترتيب</label><input type="number" id="cat-sort" placeholder="0" min="0"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-category')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveCategory()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Printer -->
+<div class="modal-overlay" id="modal-printer">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-printer-title">طابعة جديدة</div>
+      <button class="modal-close" onclick="closeModal('modal-printer')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="printer-id"/>
+      <div class="field"><label>اسم الطابعة</label><input id="printer-name" placeholder="طابعة المطبخ"/></div>
+      <div class="form-row">
+        <div class="field">
+          <label>النوع</label>
+          <select id="printer-type">
+            <option value="kitchen">مطبخ</option>
+            <option value="cashier">كاشير</option>
+            <option value="bar">بار</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+        <div class="field"><label>IP Address</label><input id="printer-ip" placeholder="192.168.1.100" dir="ltr"/></div>
+      </div>
+      <div class="field">
+        <label class="perm-label" style="width:fit-content;">
+          <input type="checkbox" id="printer-default"/> تعيين كطابعة افتراضية
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-printer')">إلغاء</button>
+      <button class="btn btn-primary" onclick="savePrinter()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: تفاصيل الطاولة -->
+<div class="modal-overlay" id="modal-table-detail">
+  <div class="modal" style="max-width:680px; max-height:90vh; display:flex; flex-direction:column;">
+    <div class="modal-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="modal-title" id="table-detail-title">طاولة 1</div>
+        <span id="table-detail-badge" class="badge badge-delivered">متاحة</span>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-table-detail')">×</button>
+    </div>
+    <div id="table-info-bar"
+      style="display:flex; gap:16px; padding:10px 24px;
+      border-bottom:1px solid var(--border); background:var(--surface2);
+      font-size:12px; color:var(--text-muted); flex-wrap:wrap;">
+    </div>
+    <div class="modal-body" style="flex:1; overflow-y:auto;">
+      <div id="table-orders-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+        <div class="empty-state"><p>لا توجد أوردرات</p></div>
+      </div>
+      <div id="table-total-bar" style="display:none;
+        background:var(--surface2); border-radius:var(--radius-sm);
+        border:1px solid var(--border); padding:14px 16px;
+        display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <span style="font-size:11px; color:var(--text-muted);">إجمالي الطاولة</span>
+          <span style="font-size:24px; font-weight:700; color:var(--gold);" id="table-grand-total">0 ج</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="addOrderToTable()" id="btn-add-to-table">+ إضافة أوردر</button>
+          <button class="btn btn-ghost btn-sm admin-only" onclick="applyTableDiscount()" id="btn-table-discount">💰 خصم</button>
+          <button class="btn btn-ghost btn-sm" onclick="printTableCheck(false)" id="btn-print-check">🖨️ طباعة الشيك</button>
+          <button class="btn btn-primary" onclick="openTablePayment()" id="btn-table-pay">💳 دفع وإغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: دفع الطاولة -->
+<div class="modal-overlay" id="modal-table-payment">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">💳 دفع الطاولة</div>
+      <button class="modal-close" onclick="closeModal('modal-table-payment')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">الإجمالي</div>
+        <div style="font-size:38px; font-weight:700; color:var(--gold);" id="table-pay-total">0 ج</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
+        <div class="pay-method active" id="tpay-cash" onclick="selectTablePayMethod('cash')">💵 كاش</div>
+        <div class="pay-method" id="tpay-card" onclick="selectTablePayMethod('card')">💳 كارت</div>
+        <div class="pay-method" id="tpay-online" onclick="selectTablePayMethod('online')">📱 أونلاين</div>
+      </div>
+      <div id="tpay-cash-wrap" style="display:flex; flex-direction:column; gap:8px;">
+        <label style="font-size:12px; color:var(--text-muted);">المبلغ المدفوع</label>
+        <input type="number" id="tpay-paid" placeholder="0" oninput="calcTableChange()"
+          style="background:var(--surface2); border:1px solid var(--border);
+          border-radius:var(--radius-sm); padding:10px 12px; color:var(--text);
+          font-size:18px; font-family:inherit; outline:none; width:100%;"/>
+        <div style="display:flex; justify-content:space-between; padding:10px 14px;
+          background:var(--surface2); border-radius:var(--radius-sm);">
+          <span style="font-size:13px; color:var(--text-muted);">الباقي</span>
+          <span style="font-size:18px; font-weight:700;" id="tpay-change">0 ج</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-table-payment')">إلغاء</button>
+      <button class="btn btn-primary" onclick="confirmTablePayment()">✅ تأكيد الدفع وإغلاق الطاولة</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: إدارة الطاولات -->
+<div class="modal-overlay" id="modal-manage-tables">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ إدارة الطاولات</div>
+      <button class="modal-close" onclick="closeModal('modal-manage-tables')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--surface2); border-radius:var(--radius-sm);
+        border:1px solid var(--border); padding:16px; margin-bottom:16px;">
+        <div style="font-size:13px; font-weight:500; margin-bottom:12px;">إضافة طاولات جديدة</div>
+        <div style="display:flex; gap:10px; align-items:flex-end;">
+          <div class="field" style="margin:0; flex:1;">
+            <label>عدد الطاولات</label>
+            <input type="number" id="add-tables-count" placeholder="5" min="1"/>
+          </div>
+          <div class="field" style="margin:0; flex:1;">
+            <label>عدد الكراسي</label>
+            <input type="number" id="add-tables-capacity" placeholder="4" min="1"/>
+          </div>
+          <button class="btn btn-primary" style="margin-bottom:1px;" onclick="addTablesBulk()">إضافة</button>
+        </div>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">الطاولات الحالية</div>
+      <div id="manage-tables-list" style="display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: خصم -->
+<div class="modal-overlay" id="modal-discount">
+  <div class="modal" style="max-width:340px;">
+    <div class="modal-header">
+      <div class="modal-title">💰 تطبيق خصم</div>
+      <button class="modal-close" onclick="closeModal('modal-discount')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>نوع الخصم</label>
+        <select id="discount-type">
+          <option value="percent">نسبة مئوية (%)</option>
+          <option value="fixed">مبلغ ثابت (ج)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>القيمة</label>
+        <input type="number" id="discount-value" placeholder="10" min="0"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="discount-cancel" onclick="closeModal('modal-discount')">إلغاء</button>
+      <button class="btn btn-primary" id="discount-confirm">✅ تطبيق</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL: device-setup -->
+
+<div id="bulk-actions-bar"
+  style="display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:12px 20px; gap:12px; align-items:center; z-index:150;
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);">
+  <span style="font-size:13px; color:var(--text-muted);">
+    تم تحديد <strong id="bulk-count" style="color:var(--text)">0</strong> أوردر
+  </span>
+  <button class="btn btn-ghost btn-sm" onclick="bulkUpdateStatus('preparing')">→ قيد التحضير</button>
+  <button class="btn btn-ghost btn-sm" onclick="bulkUpdateStatus('ready')">→ جاهز</button>
+  <button class="btn btn-danger btn-sm" onclick="bulkUpdateStatus('cancelled')">إلغاء</button>
+  <button class="btn btn-ghost btn-sm" onclick="selectedOrders.clear(); updateBulkActions();">✕ إلغاء التحديد</button>
+</div>
+<!-- MODAL: أوردرات التوصيل -->
+<div class="modal-overlay" id="modal-delivery-orders" style="padding:0;">
+  <div class="modal" style="width:100vw; height:100vh; max-width:100vw; max-height:100vh; margin:0; border-radius:0; display:flex; flex-direction:column;">
+    <!-- Header -->
+    <div class="modal-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="modal-title">📝 أوردرات التوصيل</div>
+        <span style="font-size:12px; color:var(--text-muted);" id="do-live-date"></span>
+      </div>
+      <!-- <button class="btn btn-ghost btn-sm" onclick="dtInit();closeModal('modal-delivery-orders'); openModal('modal-trips');">
+      🚴 الرحلات
+    </button> -->
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-ghost btn-sm" onclick="loadDeliveryOrders()">🔄 تحديث</button>
+        <button class="modal-close" onclick="closeModal('modal-delivery-orders')">×</button>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div style="display:flex; gap:8px; padding:12px 20px; background:var(--surface2);
+      border-bottom:1px solid var(--border); flex-wrap:wrap; align-items:center;">
+      <div onclick="doFilterStatus('preparing')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(224,85,85,0.15);color:#e05555;cursor:pointer;transition:opacity .15s;">
+        <span style="font-size:12px;">المطبخ</span>
+        <span style="font-size:20px;font-weight:700;" id="do-cnt-kitchen">0</span>
+      </div>
+      <div onclick="doFilterStatus('ready')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(76,175,125,0.15);color:#4caf7d;cursor:pointer;">
+        <span style="font-size:12px;">الجاهز</span>
+        <span style="font-size:20px;font-weight:700;" id="do-cnt-ready">0</span>
+      </div>
+      <div onclick="doFilterStatus('delivered')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(91,156,240,0.15);color:#5b9cf0;cursor:pointer;">
+        <span style="font-size:12px;">تم التوصيل</span>
+        <span style="font-size:20px;font-weight:700;" id="do-cnt-printed">0</span>
+      </div>
+      <div onclick="doFilterStatus('paid')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(201,168,76,0.15);color:#c9a84c;cursor:pointer;">
+        <span style="font-size:12px;">مدفوع</span>
+        <span style="font-size:20px;font-weight:700;" id="do-cnt-paid">0</span>
+      </div>
+      <div onclick="doFilterStatus('pending')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(240,168,67,0.15);color:#f0a843;cursor:pointer;">
+        <span style="font-size:12px;">معلق</span>
+        <span style="font-size:20px;font-weight:700;" id="do-cnt-pending">0</span>
+      </div>
+      <div onclick="doFilterStatus('')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:var(--surface);border:1px solid var(--border);color:var(--text-muted);cursor:pointer;">
+        <span style="font-size:12px;">الكل</span>
+      </div>
+      <div style="margin-right:auto; display:flex; flex-direction:column; align-items:flex-end;">
+        <span style="font-size:11px; color:var(--text-muted);">غير المدفوع</span>
+        <span style="font-size:18px; font-weight:700; color:var(--gold);" id="do-total-amount">0 ج</span>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div style="display:flex;gap: 5px; padding:10px 20px; background:var(--surface2);
+      border-bottom:1px solid var(--border); align-items:center;">
+        <span style="margin-right:auto;padding: 7px 10px;width: 10px
+      ; font-size:12px; color:var(--text-muted);">
+        عرض: <strong id="do-shown-count" style="color:var(--text)">0</strong> أوردر
+      </span>
+      <input id="do-search" type="text" placeholder="🔍 اسم / هاتف / عنوان / رقم فاتورة..."
+        oninput="renderDeliveryTable()"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+        padding:7px 10px;color:var(--text);font-size:12px;font-family:inherit;outline:none;width:220px;"/>
+
+      <select id="do-filter-status" onchange="renderDeliveryTable()"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+        padding:7px 10px;color:var(--text);font-size:12px;font-family:inherit;outline:none;cursor:pointer;display: inline-block;">
+        <option value="">كل الحالات</option>
+        <option value="pending">معلق</option>
+        <option value="preparing">مطبخ</option>
+        <option value="ready">جاهز</option>
+        <option value="delivered">تم التوصيل</option>
+        <option value="paid">مدفوع</option>
+        <option value="cancelled">ملغي</option>
+      </select>
+
+      <select id="do-filter-staff" onchange="renderDeliveryTable()"
+        style="display: inline-block; background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+        padding:7px 10px;color:var(--text);font-size:12px;font-family:inherit;outline:none;cursor:pointer;">
+        <option value="">كل موظفي التوصيل</option>
+      </select>
+
+    
+
+      <select id="do-sort-dir" onchange="renderDeliveryTable()"
+        style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+        padding:7px 10px;color:var(--text);font-size:12px;font-family:inherit;outline:none;cursor:pointer;">
+        <option value="desc">تنازلي</option>
+        <option value="asc">تصاعدي</option>
+      </select>
+
+      <div style="display:flex; gap:4px;">
+        <button class="do-sort-btn active" onclick="doSetSort('createdat', this)">وقت الاستلام</button>
+        <button class="do-sort-btn" onclick="doSetSort('seq', this)">رقم التسلسل</button>
+        <button class="do-sort-btn" onclick="doSetSort('inv', this)">رقم الفاتورة</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <!-- Table Container -->
+<div style="flex:1; display:flex; gap:12px;">
+  <div style="flex:1; overflow-y: auto; max-height: 500px;">
+    <table style="width:100%;overflow: auto; border-collapse:collapse; font-size:12px; table-layout: fixed;">
+      <thead>
+        <tr>
+          <th style="padding:10px 12px;text-align:right;color:var(--text-muted);font-weight:500;
+            background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">
+            <!-- <input type="checkbox" id="do-cb-all" onchange="doToggleAll(this)"
+              style="width:14px;height:14px;accent-color:var(--gold);cursor:pointer;"/> -->
+          </th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">تسلسل</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">الفاتورة</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">الكاشير</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">العميل</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">هاتف</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);min-width:140px;">العنوان</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">المبلغ</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">الدفع</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">وقت الاستلام</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">وقت الدفع</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">موظف التوصيل</th>
+          <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">الحالة</th>
+        </tr>
+      </thead>
+      <tbody id="do-tbody">
+        <tr><td colspan="13" class="empty-state"><p>جاري التحميل...</p></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Actions Panel -->
+  <div style="width:120px; min-width:120px; background:var(--surface2); border-left:1px solid var(--border); padding:12px 8px; display:flex; flex-direction:column; gap:6px;">
+    <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-bottom:8px;">
+      إجراءات<br>
+      <kbd>↑↓ Enter</kbd>
+    </div>
+    
+    <button id="do-act-details" class="do-act-btn" onclick="doQuickAction('details')" title="عرض التفاصيل">
+      👁️ تفاصيل
+    </button>
+    <button id="do-act-edit" class="do-act-btn" onclick="doQuickAction('edit')" title="تعديل">
+      ✏️ تعديل
+    </button>
+    <button id="do-act-pay" class="do-act-btn" onclick="doQuickAction('pay')" title="دفع">
+      💰 دفع
+    </button>
+    <button id="do-act-print" class="do-act-btn" onclick="doQuickAction('print')" title="طباعة">
+      🖨️ طباعة
+    </button>
+    <button id="do-act-cancel" class="do-act-btn do-act-danger" onclick="doQuickAction('cancel')" title="إلغاء">
+      ❌ إلغاء
+    </button>
+  </div>
+</div>
+
+    <!-- Bulk Bar -->
+    <div id="do-bulk-bar" style="display:none; align-items:center; gap:10px;
+      padding:10px 20px; background:var(--surface2); border-top:1px solid var(--border);">
+      <span style="font-size:13px; color:var(--text-muted);">
+        تم تحديد <strong id="do-bulk-count" style="color:var(--text)">0</strong> أوردر
+      </span>
+      <button class="btn btn-ghost btn-sm" onclick="doBulkStatus('preparing')">→ مطبخ</button>
+      <button class="btn btn-ghost btn-sm" onclick="doBulkStatus('ready')">→ جاهز</button>
+      <button class="btn btn-ghost btn-sm" onclick="doBulkStatus('delivered')">→ تم التوصيل</button>
+      <button class="btn btn-danger btn-sm" onclick="doBulkStatus('cancelled')">إلغاء</button>
+      <button class="btn btn-ghost btn-sm" onclick="deliverySelectedOrders.clear(); doUpdateBulkBar(); renderDeliveryTable();">✕ إلغاء التحديد</button>
+    </div>
+ 
+  </div>
+</div>
+<div class="modal-overlay" id="modal-trips" style="padding:0;">
+  <div class="modal" style="width:100vw;height:100vh;max-width:100vw;max-height:100vh;margin:0;border-radius:0;display:flex;flex-direction:column;">
+    
+    <!-- Header -->
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-trips');backToTypeScreen();">← الأوردرات</button>
+        <div class="modal-title">🚴 رحلات التوصيل</div>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tabbar">
+      <div class="tb on" id="dt-tb-assign" onclick="dtGo('assign')">تحميل رحلة</div>
+      <div class="tb" id="dt-tb-trips" onclick="dtGo('trips')">الرحلات <span id="abadge" style="background:rgba(123,127,148,0.1);color:var(--mut);border-radius:20px;padding:1px 7px;font-size:10px;margin-right:4px">0</span></div>
+      <div class="tb" id="dt-tb-raond" onclick="dtGo('raond')">ادارت الدليفاري <span id="cbadge" style="background:rgba(123,127,148,0.1);color:var(--mut);border-radius:20px;padding:1px 7px;font-size:10px;margin-right:4px">0</span></div>
+      <div class="tb" id="dt-tb-settle" onclick="dtGo('settle')">تسوية آخر اليوم</div>
+    </div>
+
+    <!-- Content -->
+    <div style="flex:1;overflow:auto;padding:16px;">
+
+      <div id="pane-assign" class="pane on">
+        <div id="selbar" style="display:none;background:var(--sur2);border:1px solid var(--brd2);border-radius:var(--rs);padding:7px 11px;margin-bottom:10px;align-items:center;gap:10px;font-size:12px">
+          <span style="color:var(--mut)">محدد:</span>
+          <span id="sc" style="color:var(--gold);font-weight:700">0</span> أوردر
+          <span id="sa" style="margin-right:auto;color:var(--grn);font-weight:700">0 ج</span>
+        </div>
+        <div class="row2">
+          <div style="flex:1;min-width:0;max-height:420px;overflow-y:auto">
+            <div class="sh"><b>أوردرات جاهزة للتوصيل</b><span id="ocnt" style="color:var(--mut)"></span></div>
+            <div id="olist"></div>
+          </div>
+          <div style="width:210px;flex-shrink:0;display:flex;flex-direction:column">
+            <div class="sh"><b>اختار دليفري</b></div>
+            <input id="dsrch" style="width:100%;background:var(--sur);border:1px solid var(--brd2);border-radius:var(--rs);padding:7px 10px;color:var(--txt);font-size:12px;font-family:inherit;outline:none;margin-bottom:8px" type="text" placeholder="ابحث عن دليفري..." oninput="dtFilterRiders(this.value)"/>
+            <div id="dlist" style="flex:1;overflow-y:auto;max-height:330px"></div>
+            <button id="abtn" class="abtn" disabled onclick="doAssign()">تحميل رحلة</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pane-trips" class="pane" style="display:none;">
+        <div id="active-list"></div>
+        <div id="done-sec" style="display:none">
+          <div class="sh" style="margin-top:14px;border-top:1px solid var(--brd);padding-top:14px"><b>رحلات منتهية اليوم</b></div>
+          <div id="done-list"></div>
+        </div>
+      </div>
+
+      <div id="pane-settle" class="pane" style="display:none;">
+        <div class="sh" style="margin-bottom:12px"><b>كشف حساب الدليفري — آخر اليوم</b></div>
+        <div id="acc-list"></div>
+      </div>
+<div style="display: none;" id="pane-raond" class="pane">
+
+  <!-- Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+    <div>
+      <div style="font-size:15px;font-weight:700;">🛵 إدارة الدليفري</div>
+      <div id="rq-counts" style="font-size:11px;color:var(--mut);margin-top:2px;"></div>
+    </div>
+    <button onclick="rqLoad()"
+      style="padding:6px 14px;border-radius:6px;font-size:12px;font-family:inherit;cursor:pointer;
+      background:var(--sur2);border:1px solid var(--brd);color:var(--txt);">
+      🔄 تحديث
+    </button>
+  </div>
+
+  <!-- بحث + فلتر -->
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+    <input
+      type="text"
+      placeholder="ابحث بالاسم أو التليفون..."
+      oninput="rqSearch(this.value)"
+      style="flex:1;min-width:160px;background:var(--sur);border:1px solid var(--brd2);
+      border-radius:6px;padding:7px 10px;color:var(--txt);font-size:12px;
+      font-family:inherit;outline:none;" />
+
+    <div style="display:flex;gap:4px;">
+      <button id="rqf-all"      onclick="rqSetFilter('all')"      class="tb on"  style="font-size:11px;padding:5px 12px;">الكل</button>
+      <button id="rqf-active"   onclick="rqSetFilter('active')"   class="tb"     style="font-size:11px;padding:5px 12px;">نشط</button>
+      <button id="rqf-inactive" onclick="rqSetFilter('inactive')" class="tb"     style="font-size:11px;padding:5px 12px;">غير نشط</button>
+    </div>
+  </div>
+
+  <!-- شرح الدور -->
+  <div style="background:rgba(91,156,240,0.06);border:1px solid rgba(91,156,240,0.2);
+    border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:11px;color:var(--mut);">
+    <b style="color:#5b9cf0;">ℹ️ الدور:</b>
+    الدليفري بييجي دوره تلقائي حسب الترتيب — لما يخلص رحلة يروح آخر الدور.
+    لما يتعطّل يخرج من الدور، ولما يتفعّل يدخل آخره.
+  </div>
+
+  <!-- القايمة -->
+  <div id="rq-list"></div>
+
+</div>
+    </div>
+    
+
+  </div>
+</div>
+<div class="modal-overlay" id="modal-pickup-orders" style="padding:0;">
+  <div class="modal" style="width:100vw; height:100vh; max-width:100vw; max-height:100vh; margin:0; border-radius:0; display:flex; flex-direction:column;">
+
+    <div class="modal-header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="modal-title">🥡 أوردرات التيك أواي</div>
+        <span style="font-size:8px; color:var(--text-muted);" id="po-live-date"></span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-ghost btn-sm" onclick="loadPickupOrders()">🔄 تحديث</button>
+        <button class="modal-close" onclick="closeModal('modal-pickup-orders')">×</button>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div style="display:flex; gap:8px; padding:12px 20px; background:var(--surface2);
+      border-bottom:1px solid var(--border); flex-wrap:wrap; align-items:center;">
+      <div onclick="poFilterStatus('preparing')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(224,85,85,0.15);color:#e05555;cursor:pointer;">
+        <span style="font-size:12px;">المطبخ</span>
+        <span style="font-size:20px;font-weight:700;" id="po-cnt-kitchen">0</span>
+      </div>
+      <div onclick="poFilterStatus('ready')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(76,175,125,0.15);color:#4caf7d;cursor:pointer;">
+        <span style="font-size:12px;">الجاهز</span>
+        <span style="font-size:20px;font-weight:700;" id="po-cnt-ready">0</span>
+      </div>
+      <div onclick="poFilterStatus('delivered')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(91,156,240,0.15);color:#5b9cf0;cursor:pointer;">
+        <span style="font-size:12px;">تم الاستلام</span>
+        <span style="font-size:20px;font-weight:700;" id="po-cnt-printed">0</span>
+      </div>
+      <div onclick="poFilterStatus('paid')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(201,168,76,0.15);color:#c9a84c;cursor:pointer;">
+        <span style="font-size:12px;">مدفوع</span>
+        <span style="font-size:20px;font-weight:700;" id="po-cnt-paid">0</span>
+      </div>
+      <div onclick="poFilterStatus('pending')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:rgba(240,168,67,0.15);color:#f0a843;cursor:pointer;">
+        <span style="font-size:12px;">معلق</span>
+        <span style="font-size:20px;font-weight:700;" id="po-cnt-pending">0</span>
+      </div>
+      <div onclick="poFilterStatus('')"
+        style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;
+        background:var(--surface);border:1px solid var(--border);color:var(--text-muted);cursor:pointer;">
+        <span style="font-size:12px;">الكل</span>
+      </div>
+      <div style="margin-right:auto; display:flex; flex-direction:column; align-items:flex-end;">
+        <span style="font-size:11px; color:var(--text-muted);">غير المدفوع</span>
+        <span style="font-size:18px; font-weight:700; color:var(--gold);" id="po-total-amount">0 ج</span>
+      </div>
+    </div>
+   <div id="po-current-order" style="display:none; margin-right:auto; padding:6px 12px; 
+  background:var(--gold); color:white; border-radius:8px; font-size:12px; 
+  font-weight:500; min-width:160px; align-items:center;">
+  <span id="po-current-info">—</span>
+</div>
+    <!-- Filter Bar -->
+    <div style="display:flex; gap:8px; padding:10px 20px; background:var(--surface2);
+     border-bottom:1px solid var(--border); flex-wrap:wrap; align-items:center;">
+     
+  <input id="po-search" type="text" placeholder="🔍 اسم / هاتف / رقم فاتورة..."
+    oninput="renderPickupTable()"
+    style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:7px 10px;color:var(--text);font-size:12px;font-family:inherit;outline:none;width:220px;"/>
+    
+  <select id="po-filter-status" onchange="renderPickupTable()"
+    style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:7px 10px;color:var(--text);font-size:12px;font-family:inherit;outline:none;cursor:pointer;">
+    <option value="">كل الحالات</option>
+    <option value="pending">معلق</option>
+    <option value="preparing">مطبخ</option>
+    <option value="ready">جاهز</option>
+    <option value="delivered">تم الاستلام</option>
+    <option value="paid">مدفوع</option>
+    <option value="cancelled">ملغي</option>
+  </select>
+  
+  <div style="display:flex; gap:4px;">
+    <button class="po-sort-btn active" onclick="poSetSort('createdat', this)">وقت الطلب</button>
+    <button class="po-sort-btn" onclick="poSetSort('seq', this)">رقم التسلسل</button>
+    <button class="po-sort-btn" onclick="poSetSort('inv', this)">رقم الفاتورة</button>
+  </div>
+  
+  <select id="po-sort-dir" onchange="renderPickupTable()"
+    style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:7px 10px;color:var(--text);font-size:12px;font-family:inherit;outline:none;cursor:pointer;">
+    <option value="desc">تنازلي</option>
+    <option value="asc">تصاعدي</option>
+  </select>
+  
+  <!-- 👇 أول span لعرض العدد، يدفع العناصر التي بعده لليمين باستخدام margin-left:auto -->
+  <span style="margin-left:auto; font-size:12px; color:var(--text-muted);">
+    عرض: <strong id="po-shown-count" style="color:var(--text)">0</strong> أوردر
+  </span>
+</div>
+
+    <!-- Table -->
+    <div style="flex:1; overflow:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px;">
+        <thead>
+          <tr>
+            <th style="padding:10px 12px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">
+              <input type="checkbox" id="po-cb-all" onchange="poToggleAll(this)"
+                style="width:14px;height:14px;accent-color:var(--gold);cursor:pointer;"/>
+            </th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">تسلسل</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">الفاتورة</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">الكاشير</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">العميل</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">هاتف</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">المبلغ</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">طريقة الدفع</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">وقت الطلب</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">وقت الدفع</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">الحالة</th>
+            <th style="padding:10px 8px;text-align:right;color:var(--text-muted);font-weight:500;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap;">إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="po-tbody">
+          <tr><td colspan="12" class="empty-state"><p>جاري التحميل...</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Bulk Bar -->
+    <div id="po-bulk-bar" style="display:none; align-items:center; gap:10px;
+      padding:10px 20px; background:var(--surface2); border-top:1px solid var(--border);">
+      <span style="font-size:13px; color:var(--text-muted);">
+        تم تحديد <strong id="po-bulk-count" style="color:var(--text)">0</strong> أوردر
+      </span>
+      <button class="btn btn-ghost btn-sm" onclick="poBulkStatus('preparing')">→ مطبخ</button>
+      <button class="btn btn-ghost btn-sm" onclick="poBulkStatus('ready')">→ جاهز</button>
+      <button class="btn btn-ghost btn-sm" onclick="poBulkStatus('delivered')">→ تم الاستلام</button>
+      <button class="btn btn-danger btn-sm" onclick="poBulkStatus('cancelled')">إلغاء</button>
+      <button class="btn btn-ghost btn-sm"
+        onclick="pickupSelectedOrders.clear(); poUpdateBulkBar(); renderPickupTable();">✕ إلغاء التحديد</button>
+    </div>
+
+  </div>
+</div>
+<div id="stats-overlay" onclick="if(event.target===this)closeStats()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;overflow-y:auto;padding:20px">
+  <div style="background:#1a1a1a;border-radius:12px;width:100%;max-width:900px;margin:0 auto;min-height:90vh;display:flex;flex-direction:column;border:0.5px solid #333">
+ 
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:0.5px solid #2d2d2d;position:sticky;top:0;background:#1a1a1a;z-index:10;border-radius:12px 12px 0 0">
+      <span style="font-size:15px;font-weight:500;color:#e0e0e0">الإحصائيات</span>
+      <button onclick="closeStats()" style="width:30px;height:30px;border-radius:8px;border:0.5px solid #444;background:transparent;cursor:pointer;font-size:20px;line-height:1;color:#aaa">×</button>
+    </div>
+ 
+    <div style="padding:16px 18px;flex:1">
+ 
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px">
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <label style="font-size:11px;color:#777;font-weight:500">التاريخ</label>
+          <input type="date" id="sf-date" style="font-size:13px;padding:6px 8px;border-radius:8px;border:0.5px solid #444;background:#2a2a2a;color:#e0e0e0;width:100%">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <label style="font-size:11px;color:#777;font-weight:500">الشيفت ID</label>
+          <input type="number" id="sf-shift" placeholder="مثال: 5" min="1" style="font-size:13px;padding:6px 8px;border-radius:8px;border:0.5px solid #444;background:#2a2a2a;color:#e0e0e0;width:100%">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <label style="font-size:11px;color:#777;font-weight:500">الكاشير ID</label>
+          <input type="number" id="sf-staff" placeholder="مثال: 3" min="1" style="font-size:13px;padding:6px 8px;border-radius:8px;border:0.5px solid #444;background:#2a2a2a;color:#e0e0e0;width:100%">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <label style="font-size:11px;color:#777;font-weight:500">الدرج ID</label>
+          <input type="number" id="sf-drawer" placeholder="مثال: 2" min="1" style="font-size:13px;padding:6px 8px;border-radius:8px;border:0.5px solid #444;background:#2a2a2a;color:#e0e0e0;width:100%">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <label style="font-size:11px;color:#777;font-weight:500">النوع</label>
+          <select id="sf-type" style="font-size:13px;padding:6px 8px;border-radius:8px;border:0.5px solid #444;background:#2a2a2a;color:#e0e0e0;width:100%">
+            <option value="">الكل</option>
+            <option value="delivery">توصيل</option>
+            <option value="pickup">استلام</option>
+            <option value="dine-in">صالة</option>
+          </select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <label style="font-size:11px;color:#777;font-weight:500">رقم الأوردر</label>
+          <input type="text" id="sf-order" placeholder="2025-04-20-001" style="font-size:13px;padding:6px 8px;border-radius:8px;border:0.5px solid #444;background:#2a2a2a;color:#e0e0e0;width:100%">
+        </div>
+      </div>
+ 
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px">
+        <button onclick="resetStatsFilters()" style="padding:7px 12px;border-radius:8px;border:0.5px solid #444;background:transparent;cursor:pointer;font-size:12px;color:#888">مسح</button>
+        <button onclick="loadStats()" style="padding:7px 18px;border-radius:8px;border:0.5px solid #555;background:#2a2a2a;cursor:pointer;font-size:13px;font-weight:500;color:#e0e0e0">بحث</button>
+      </div>
+ 
+      <div id="stats-url" style="margin-bottom:10px"></div>
+      <div id="stats-results"><p style="text-align:center;color:#555;font-size:13px;padding:40px 0">اختر فلتر واضغط بحث</p></div>
+ 
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="./js/script.js"></script>
+<script src="./js/customers.js"></script>
+<script src="./js/users.js"></script>
+<script src="./js/settings.js"></script>
+<script src="./js/salh.js"></script>
+<script src="./js/dorg.js"></script>
+<script src="./js/device.js"></script>
+<script src="./js/shifts.js"></script>
+<script src="./js/Orders.js"></script>
+<script src="./js/delivery.js"></script>
+<script src="./js/pickupOrders.js"></script>
+<script src="./js/zone.js"></script>
+<script src="./js/zones.api.js"></script>
+<script src="./js/delivery.api.js"></script>
+<script src="./js/statistics.js"></script>
+<script src="./js/trips.js"></script>
+<script src="./js/tripshandel.js"></script>
+<!-- <link rel="stylesheet" href="./delivery.js"> -->
+
+</body>
+</html>

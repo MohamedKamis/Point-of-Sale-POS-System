@@ -1,0 +1,20 @@
+SET client_encoding = 'UTF8';
+
+CREATE TABLE IF NOT EXISTS drawers (
+  id SERIAL PRIMARY KEY,
+  "shiftId" INTEGER NOT NULL,
+  "deviceId" INTEGER NOT NULL,
+  "deviceKey" VARCHAR(50) NOT NULL,
+  "deviceName" VARCHAR(100),
+  "isOpen" BOOLEAN DEFAULT true,
+  "openedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  "closedAt" TIMESTAMP,
+  "openCash" DECIMAL(10,2) DEFAULT 0,
+  summary JSONB DEFAULT '{}',
+  "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY ("shiftId") REFERENCES shifts(id) ON DELETE CASCADE,
+  FOREIGN KEY ("deviceId") REFERENCES devices(id) ON DELETE CASCADE,
+  UNIQUE("shiftId")
+);

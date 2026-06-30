@@ -1,0 +1,34 @@
+'use strict';
+
+import { readFile } from 'fs/promises';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+var dbm;
+var type;
+var seed;
+
+export function setup(options, seedLink) {
+  dbm = options.dbmigrate;
+  type = dbm.dataType;
+  seed = seedLink;
+}
+
+export async function up(db) {
+  const filePath = join(__dirname, 'sqls', '20260403192059-printer-table-up.sql');
+  const data = await readFile(filePath, { encoding: 'utf-8' });
+  return db.runSql(data);
+}
+
+export async function down(db) {
+  const filePath = join(__dirname, 'sqls', '20260403192059-printer-table-down.sql');
+  const data = await readFile(filePath, { encoding: 'utf-8' });
+  return db.runSql(data);
+}
+
+export const _meta = {
+  "version": 1
+};
